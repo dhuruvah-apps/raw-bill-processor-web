@@ -1,0 +1,84 @@
+{
+  "app": { "name": "Raw Bill Processor" },
+  "login": {
+    "title": "Sign in",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "or": "or",
+    "oidc": "Sign in with your organisation account",
+    "codeIntro": "Enter the 6-digit code from your authenticator app.",
+    "code": "Code",
+    "codeHint": "Or one of your recovery codes",
+    "verify": "Verify",
+    "back": "Back",
+    "oidcError": {
+      "denied": "Signing in at your organisation did not finish.",
+      "invalid": "That sign-in could not be matched to this browser. Try again.",
+      "expired": "The sign-in took too long. Try again.",
+      "failed": "Your organisation's sign-in could not be verified.",
+      "not_registered": "Your organisation account is not registered here. Ask an admin to add you.",
+      "inactive": "This account is switched off.",
+      "provider_unreachable": "Your organisation's sign-in could not be reached."
+    }
+  },
+  "mfa": {
+    "title": "Set up two-factor sign-in",
+    "required": "Your role must use two-factor sign-in before anything else.",
+    "passwordIntro": "Confirm your password to start. You will add this account to an authenticator app, such as Google Authenticator or Microsoft Authenticator.",
+    "password": "Password",
+    "start": "Start",
+    "scanIntro": "Scan this code with your authenticator app, then enter the 6-digit code it shows.",
+    "qrAlt": "QR code to add this account to an authenticator app",
+    "secretIntro": "Or type this key into the app:",
+    "code": "6-digit code",
+    "confirm": "Turn on",
+    "codesIntro": "Two-factor sign-in is on. Keep these one-time recovery codes somewhere safe: each works once if you lose your phone, and they are not shown again.",
+    "copy": "Copy",
+    "download": "Download",
+    "saved": "I have saved these codes",
+    "continue": "Continue"
+  },
+  "shell": {
+    "overview": "Overview",
+    "signOut": "Sign out",
+    "role": { "viewer": "Viewer", "operator": "Operator", "admin": "Admin" }
+  },
+  "overview": {
+    "title": "Practice overview",
+    "period": "Period",
+    "periodHint": "Use MM-YYYY, for example 11-2026.",
+    "load": "Load",
+    "for": "Period {{ period }}, financial year {{ fy }}",
+    "gstr1Filed": "{{ count }} GSTR-1 filed",
+    "gstr3bFiled": "{{ count }} GSTR-3B filed",
+    "client": "Client",
+    "upload": "Upload",
+    "waiting": "To review",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "held": "Held",
+    "gstr1": "GSTR-1",
+    "gstr3b": "GSTR-3B",
+    "notices": "Open notices",
+    "priorityHeading": "Priority",
+    "nextStep": "Next step",
+    "empty": "There are no clients yet.",
+    "priority": {
+      "URGENT": "Urgent",
+      "ATTENTION": "Needs attention",
+      "ON_TRACK": "On track",
+      "DONE": "Done"
+    },
+    "action": {
+      "REPLY_NOTICE": "Reply to the notice",
+      "FILE_OVERDUE": "File the overdue return",
+      "CHASE_CLIENT": "Chase the client for files",
+      "FIX_EXCEPTIONS": "Fix the held bills",
+      "REVIEW_BILLS": "Review the bills",
+      "FILE_RETURNS": "File the returns",
+      "WATCH_NOTICE": "Watch the notice deadline",
+      "NOTHING": "Nothing to do"
+    }
+  }
+}

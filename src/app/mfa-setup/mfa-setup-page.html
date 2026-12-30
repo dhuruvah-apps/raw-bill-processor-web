@@ -1,0 +1,66 @@
+<main class="page" *transloco="let t">
+  <mat-card class="card">
+    <mat-card-header>
+      <mat-card-title>{{ t('mfa.title') }}</mat-card-title>
+      @if (user()?.mfa_setup_required) {
+        <mat-card-subtitle>{{ t('mfa.required') }}</mat-card-subtitle>
+      }
+    </mat-card-header>
+    @if (busy()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    <mat-card-content>
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+
+      @switch (step()) {
+        @case ('password') {
+          <form [formGroup]="passwordForm" (ngSubmit)="start()" class="form">
+            <p>{{ t('mfa.passwordIntro') }}</p>
+            <mat-form-field>
+              <mat-label>{{ t('mfa.password') }}</mat-label>
+              <input matInput type="password" formControlName="password" autocomplete="current-password" required />
+            </mat-form-field>
+            <div class="actions">
+              <button mat-button type="button" (click)="signOut()">{{ t('shell.signOut') }}</button>
+              <button mat-flat-button type="submit" [disabled]="passwordForm.invalid || busy()">{{ t('mfa.start') }}</button>
+            </div>
+          </form>
+        }
+        @case ('scan') {
+          <form [formGroup]="codeForm" (ngSubmit)="confirm()" class="form">
+            <p>{{ t('mfa.scanIntro') }}</p>
+            <img class="qr" [src]="qr()" [alt]="t('mfa.qrAlt')" width="224" height="224" />
+            <p class="secret">
+              {{ t('mfa.secretIntro') }} <code>{{ secret() }}</code>
+            </p>
+            <mat-form-field>
+              <mat-label>{{ t('mfa.code') }}</mat-label>
+              <input matInput formControlName="code" autocomplete="one-time-code" inputmode="numeric" maxlength="10" required />
+            </mat-form-field>
+            <button mat-flat-button type="submit" [disabled]="codeForm.invalid || busy()">{{ t('mfa.confirm') }}</button>
+          </form>
+        }
+        @case ('codes') {
+          <div class="form">
+            <p>{{ t('mfa.codesIntro') }}</p>
+            <ul class="codes">
+              @for (code of recoveryCodes(); track code) {
+                <li>
+                  <code>{{ code }}</code>
+                </li>
+              }
+            </ul>
+            <div class="actions">
+              <button mat-stroked-button type="button" (click)="copyCodes()">{{ t('mfa.copy') }}</button>
+              <button mat-stroked-button type="button" (click)="downloadCodes()">{{ t('mfa.download') }}</button>
+            </div>
+            <mat-checkbox [checked]="saved()" (change)="saved.set($event.checked)">{{ t('mfa.saved') }}</mat-checkbox>
+            <button mat-flat-button type="button" [disabled]="!saved()" (click)="finish()">{{ t('mfa.continue') }}</button>
+          </div>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</main>

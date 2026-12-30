@@ -1,0 +1,89 @@
+<section class="overview" *transloco="let t">
+  <header class="header">
+    <h1>{{ t('overview.title') }}</h1>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="period">
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ t('overview.period') }}</mat-label>
+        <input matInput formControlName="period" [placeholder]="store.data()?.period ?? 'MM-YYYY'" maxlength="7" />
+        @if (form.controls.period.invalid) {
+          <mat-error>{{ t('overview.periodHint') }}</mat-error>
+        }
+      </mat-form-field>
+      <button mat-flat-button type="submit" [disabled]="form.invalid || store.loading()">{{ t('overview.load') }}</button>
+    </form>
+  </header>
+
+  @if (store.loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (store.error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (store.data(); as data) {
+    <p class="summary">
+      {{ t('overview.for', { period: data.period, fy: data.fy }) }}
+      · {{ t('overview.gstr1Filed', { count: data.gstr1_filed }) }}
+      · {{ t('overview.gstr3bFiled', { count: data.gstr3b_filed }) }}
+    </p>
+
+    <ul class="counts">
+      @for (priority of priorities; track priority) {
+        <li [class]="'chip ' + priority">
+          <strong>{{ data.counts[priority] ?? 0 }}</strong> {{ t('overview.priority.' + priority) }}
+        </li>
+      }
+    </ul>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ t('overview.client') }}</th>
+            <th>{{ t('overview.upload') }}</th>
+            <th class="num">{{ t('overview.waiting') }}</th>
+            <th class="num">{{ t('overview.approved') }}</th>
+            <th class="num">{{ t('overview.rejected') }}</th>
+            <th class="num">{{ t('overview.held') }}</th>
+            <th>{{ t('overview.gstr1') }}</th>
+            <th>{{ t('overview.gstr3b') }}</th>
+            <th class="num">{{ t('overview.notices') }}</th>
+            <th>{{ t('overview.priorityHeading') }}</th>
+            <th>{{ t('overview.nextStep') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (client of data.clients; track client.client_code) {
+            <tr>
+              <td>
+                <strong>{{ client.client_code }}</strong> {{ client.name }}
+                <div class="muted">{{ client.gstin }} · {{ client.frequency }}</div>
+              </td>
+              <td>{{ humanize(client.upload) }}</td>
+              <td class="num">{{ client.waiting }}</td>
+              <td class="num">{{ client.approved }}</td>
+              <td class="num">{{ client.rejected }}</td>
+              <td class="num">{{ client.held }}</td>
+              <td>{{ humanize(client.gstr1) }}</td>
+              <td>{{ humanize(client.gstr3b) }}</td>
+              <td class="num">{{ client.open_notices }}</td>
+              <td>
+                <span [class]="'chip ' + client.priority">{{ t('overview.priority.' + client.priority) }}</span>
+              </td>
+              <td>
+                {{ t('overview.action.' + client.action) }}
+                @if (client.action_count > 0) {
+                  <span class="muted">({{ client.action_count }})</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="11" class="muted">{{ t('overview.empty') }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

@@ -1,0 +1,19 @@
+import type { components } from './schema';
+
+export type Schemas = components['schemas'];
+
+export type LoginIn = Schemas['LoginIn'];
+export type LoginTotpIn = Schemas['LoginTotpIn'];
+export type TokenOut = Schemas['TokenOut'];
+export type MfaRequiredOut = Schemas['MfaRequiredOut'];
+export type UserOut = Schemas['UserOut'];
+export type Role = UserOut['role'];
+export type TotpSetupOut = Schemas['TotpSetupOut'];
+export type TotpEnabledOut = Schemas['TotpEnabledOut'];
+export type OidcStatusOut = Schemas['OidcStatusOut'];
+export type PracticeOverviewOut = Schemas['PracticeOverviewOut'];
+export type ClientOverviewOut = Schemas['ClientOverviewOut'];
+
+export const API = '/api/v1';
+/** Sent with a cookie-borne refresh: a page on another site cannot add a custom header (the API's CSRF guard). */
+export const CLIENT_HEADER = { 'X-GST-Client': 'web' };

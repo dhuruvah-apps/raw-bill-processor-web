@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "oxc", "import", "vitest"],
+  "categories": { "correctness": "error", "suspicious": "warn", "perf": "warn" },
+  "env": { "browser": true, "es2022": true },
+  "rules": { "typescript/no-extraneous-class": ["warn", { "allowWithDecorator": true }] },
+  "ignorePatterns": ["dist", ".angular", "node_modules", "src/app/api/schema.d.ts"]
+}

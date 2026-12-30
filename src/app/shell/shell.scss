@@ -1,0 +1,31 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  gap: 1rem;
+}
+
+.brand {
+  font: var(--mat-sys-title-medium);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.active {
+  background: var(--mat-sys-secondary-container);
+}
+
+.who {
+  display: grid;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.content {
+  padding: 1rem;
+  max-width: 90rem;
+  margin: 0 auto;
+}
