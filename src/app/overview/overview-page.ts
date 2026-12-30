@@ -18,14 +18,7 @@ export function humanize(code: string): string {
 
 @Component({
   selector: 'app-overview-page',
-  imports: [
-    ReactiveFormsModule,
-    TranslocoDirective,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatProgressBarModule,
-  ],
+  imports: [ReactiveFormsModule, TranslocoDirective, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule],
   providers: [OverviewStore],
   templateUrl: './overview-page.html',
   styleUrl: './overview-page.scss',

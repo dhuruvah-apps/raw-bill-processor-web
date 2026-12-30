@@ -2,25 +2,13 @@
   <mat-toolbar class="bar">
     <span class="brand">{{ t('app.name') }}</span>
     <nav class="nav">
-      <a
-        mat-button
-        routerLink="/"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        >{{ t('shell.overview') }}</a
-      >
+      <a mat-button routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ t('shell.overview') }}</a>
     </nav>
     <span class="spacer"></span>
     @if (user(); as current) {
       <button mat-button type="button" [matMenuTriggerFor]="menu">{{ current.username }}</button>
       <mat-menu #menu="matMenu">
-        <div
-          class="who"
-          (click)="$event.stopPropagation()"
-          (keydown)="$event.stopPropagation()"
-          tabindex="-1"
-          role="presentation"
-        >
+        <div class="who" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()" tabindex="-1" role="presentation">
           <strong>{{ current.username }}</strong>
           <span>{{ t('shell.role.' + current.role) }}</span>
           @if (current.email) {

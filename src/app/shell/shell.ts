@@ -9,15 +9,7 @@ import { SessionStore } from '../core/session-store';
 
 @Component({
   selector: 'app-shell',
-  imports: [
-    RouterOutlet,
-    RouterLink,
-    RouterLinkActive,
-    TranslocoDirective,
-    MatButtonModule,
-    MatMenuModule,
-    MatToolbarModule,
-  ],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoDirective, MatButtonModule, MatMenuModule, MatToolbarModule],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })

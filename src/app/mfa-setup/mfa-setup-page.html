@@ -20,19 +20,11 @@
             <p>{{ t('mfa.passwordIntro') }}</p>
             <mat-form-field>
               <mat-label>{{ t('mfa.password') }}</mat-label>
-              <input
-                matInput
-                type="password"
-                formControlName="password"
-                autocomplete="current-password"
-                required
-              />
+              <input matInput type="password" formControlName="password" autocomplete="current-password" required />
             </mat-form-field>
             <div class="actions">
               <button mat-button type="button" (click)="signOut()">{{ t('shell.signOut') }}</button>
-              <button mat-flat-button type="submit" [disabled]="passwordForm.invalid || busy()">
-                {{ t('mfa.start') }}
-              </button>
+              <button mat-flat-button type="submit" [disabled]="passwordForm.invalid || busy()">{{ t('mfa.start') }}</button>
             </div>
           </form>
         }
@@ -40,21 +32,14 @@
           <form [formGroup]="codeForm" (ngSubmit)="confirm()" class="form">
             <p>{{ t('mfa.scanIntro') }}</p>
             <img class="qr" [src]="qr()" [alt]="t('mfa.qrAlt')" width="224" height="224" />
-            <p class="secret">{{ t('mfa.secretIntro') }} <code>{{ secret() }}</code></p>
+            <p class="secret">
+              {{ t('mfa.secretIntro') }} <code>{{ secret() }}</code>
+            </p>
             <mat-form-field>
               <mat-label>{{ t('mfa.code') }}</mat-label>
-              <input
-                matInput
-                formControlName="code"
-                autocomplete="one-time-code"
-                inputmode="numeric"
-                maxlength="10"
-                required
-              />
+              <input matInput formControlName="code" autocomplete="one-time-code" inputmode="numeric" maxlength="10" required />
             </mat-form-field>
-            <button mat-flat-button type="submit" [disabled]="codeForm.invalid || busy()">
-              {{ t('mfa.confirm') }}
-            </button>
+            <button mat-flat-button type="submit" [disabled]="codeForm.invalid || busy()">{{ t('mfa.confirm') }}</button>
           </form>
         }
         @case ('codes') {
@@ -68,19 +53,11 @@
               }
             </ul>
             <div class="actions">
-              <button mat-stroked-button type="button" (click)="copyCodes()">
-                {{ t('mfa.copy') }}
-              </button>
-              <button mat-stroked-button type="button" (click)="downloadCodes()">
-                {{ t('mfa.download') }}
-              </button>
+              <button mat-stroked-button type="button" (click)="copyCodes()">{{ t('mfa.copy') }}</button>
+              <button mat-stroked-button type="button" (click)="downloadCodes()">{{ t('mfa.download') }}</button>
             </div>
-            <mat-checkbox [checked]="saved()" (change)="saved.set($event.checked)">{{
-              t('mfa.saved')
-            }}</mat-checkbox>
-            <button mat-flat-button type="button" [disabled]="!saved()" (click)="finish()">
-              {{ t('mfa.continue') }}
-            </button>
+            <mat-checkbox [checked]="saved()" (change)="saved.set($event.checked)">{{ t('mfa.saved') }}</mat-checkbox>
+            <button mat-flat-button type="button" [disabled]="!saved()" (click)="finish()">{{ t('mfa.continue') }}</button>
           </div>
         }
       }

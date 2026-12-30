@@ -20,9 +20,7 @@ export const authGuard: CanActivateFn = (_route, state) => {
 /** For the pages a signed-in person may still need before the rest (two-factor setup). */
 export const signedInGuard: CanActivateFn = (_route, state) => {
   const router = inject(Router);
-  return inject(SessionStore).signedIn()
-    ? true
-    : router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+  return inject(SessionStore).signedIn() ? true : router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
 
 /** The sign-in page is for people who are not signed in yet. */

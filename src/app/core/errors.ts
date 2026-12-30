@@ -15,12 +15,8 @@ export function describe(error: unknown, fallback = GENERIC_ERROR): string {
     return detail;
   }
   if (Array.isArray(detail)) {
-    const messages = (detail as unknown[]).map((item) =>
-      typeof item === 'object' && item !== null ? (item as { msg?: unknown }).msg : undefined,
-    );
-    const text = messages
-      .filter((message): message is string => typeof message === 'string')
-      .join(' ');
+    const messages = (detail as unknown[]).map((item) => (typeof item === 'object' && item !== null ? (item as { msg?: unknown }).msg : undefined));
+    const text = messages.filter((message): message is string => typeof message === 'string').join(' ');
     return text || fallback;
   }
   if (typeof detail === 'object' && detail !== null) {

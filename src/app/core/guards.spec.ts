@@ -1,13 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import {
-  type ActivatedRouteSnapshot,
-  type RouterStateSnapshot,
-  Router,
-  UrlTree,
-  provideRouter,
-} from '@angular/router';
+import { type ActivatedRouteSnapshot, type RouterStateSnapshot, Router, UrlTree, provideRouter } from '@angular/router';
 
 import { API, type UserOut } from '../api/types';
 import { authGuard, guestGuard, roleGuard, signedInGuard } from './guards';
@@ -19,23 +13,17 @@ describe('guards', () => {
   const at = (url: string) => ({ url }) as RouterStateSnapshot;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
-    });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
   });
 
   async function signInAs(changes: Partial<UserOut>): Promise<void> {
     const done = TestBed.inject(SessionStore).signIn('asha', 'a password');
-    TestBed.inject(HttpTestingController)
-      .expectOne(`${API}/auth/login`)
-      .flush(tokenOut('t', userOut(changes)));
+    TestBed.inject(HttpTestingController).expectOne(`${API}/auth/login`).flush(tokenOut('t', userOut(changes)));
     await done;
   }
 
-  const run = (guard: typeof authGuard, url = '/bills') =>
-    TestBed.runInInjectionContext(() => guard(route, at(url)));
-  const target = (result: unknown): string =>
-    TestBed.inject(Router).serializeUrl(result as UrlTree);
+  const run = (guard: (typeof authGuard), url = '/bills') => TestBed.runInInjectionContext(() => guard(route, at(url)));
+  const target = (result: unknown): string => TestBed.inject(Router).serializeUrl(result as UrlTree);
 
   it('sends someone who is not signed in to sign in and then back where they were going', () => {
     expect(target(run(authGuard, '/bills?x=1'))).toBe('/login?returnUrl=%2Fbills%3Fx%3D1');

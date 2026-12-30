@@ -1,9 +1,4 @@
-import {
-  HttpClient,
-  HttpErrorResponse,
-  provideHttpClient,
-  withInterceptors,
-} from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -30,11 +25,7 @@ describe('authInterceptor', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(withInterceptors([authInterceptor])),
-        provideHttpClientTesting(),
-        provideRouter([]),
-      ],
+      providers: [provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting(), provideRouter([])],
     });
     ctrl = TestBed.inject(HttpTestingController);
     http = TestBed.inject(HttpClient);
@@ -72,9 +63,7 @@ describe('authInterceptor', () => {
     const received: unknown[] = [];
 
     http.get(`${API}/bills`).subscribe((value) => received.push(value));
-    ctrl
-      .expectOne(`${API}/bills`)
-      .flush({ detail: 'expired' }, { status: 401, statusText: 'Unauthorized' });
+    ctrl.expectOne(`${API}/bills`).flush({ detail: 'expired' }, { status: 401, statusText: 'Unauthorized' });
     ctrl.expectOne(`${API}/auth/refresh`).flush(tokenOut('new'));
     const retry = await retried(`${API}/bills`);
     expect(retry.request.headers.get('Authorization')).toBe('Bearer new');
@@ -120,10 +109,7 @@ describe('authInterceptor', () => {
     http.get(`${API}/settings`).subscribe({ error: () => undefined });
     ctrl
       .expectOne(`${API}/settings`)
-      .flush(
-        { detail: { code: 'mfa_setup_required', message: 'Set up two-factor sign-in first.' } },
-        { status: 403, statusText: 'Forbidden' },
-      );
+      .flush({ detail: { code: 'mfa_setup_required', message: 'Set up two-factor sign-in first.' } }, { status: 403, statusText: 'Forbidden' });
 
     expect(navigateByUrl).toHaveBeenCalledWith('/mfa-setup');
   });
@@ -133,9 +119,7 @@ describe('authInterceptor', () => {
     let failure: unknown;
 
     http.get(`${API}/bills`).subscribe({ error: (error: unknown) => (failure = error) });
-    ctrl
-      .expectOne(`${API}/bills`)
-      .flush({ detail: 'boom' }, { status: 500, statusText: 'Server Error' });
+    ctrl.expectOne(`${API}/bills`).flush({ detail: 'boom' }, { status: 500, statusText: 'Server Error' });
 
     expect((failure as HttpErrorResponse).status).toBe(500);
   });

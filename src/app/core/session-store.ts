@@ -24,17 +24,12 @@ export const SessionStore = signalStore(
   withMethods((store, http = inject(HttpClient)) => {
     let refreshing: Promise<boolean> | null = null;
 
-    const adopt = (reply: TokenOut): void =>
-      patchState(store, { user: reply.user, token: reply.access_token });
+    const adopt = (reply: TokenOut): void => patchState(store, { user: reply.user, token: reply.access_token });
     const clear = (): void => patchState(store, { user: null, token: null });
 
     const requestRefresh = async (): Promise<boolean> => {
       try {
-        adopt(
-          await firstValueFrom(
-            http.post<TokenOut>(`${API}/auth/refresh`, {}, { headers: CLIENT_HEADER }),
-          ),
-        );
+        adopt(await firstValueFrom(http.post<TokenOut>(`${API}/auth/refresh`, {}, { headers: CLIENT_HEADER })));
         return true;
       } catch {
         clear();
@@ -60,11 +55,7 @@ export const SessionStore = signalStore(
 
       async signIn(username: string, password: string): Promise<SignInResult> {
         const reply = await firstValueFrom(
-          http.post<TokenOut | MfaRequiredOut>(`${API}/auth/login`, {
-            username,
-            password,
-            use_cookie: true,
-          }),
+          http.post<TokenOut | MfaRequiredOut>(`${API}/auth/login`, { username, password, use_cookie: true }),
         );
         if ('mfa_required' in reply) {
           return { kind: 'second-factor', mfaToken: reply.mfa_token };
@@ -74,15 +65,7 @@ export const SessionStore = signalStore(
       },
 
       async completeSecondFactor(mfaToken: string, code: string): Promise<void> {
-        adopt(
-          await firstValueFrom(
-            http.post<TokenOut>(`${API}/auth/login/totp`, {
-              mfa_token: mfaToken,
-              code,
-              use_cookie: true,
-            }),
-          ),
-        );
+        adopt(await firstValueFrom(http.post<TokenOut>(`${API}/auth/login/totp`, { mfa_token: mfaToken, code, use_cookie: true })));
       },
 
       async reloadUser(): Promise<void> {

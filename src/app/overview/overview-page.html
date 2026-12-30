@@ -4,19 +4,12 @@
     <form [formGroup]="form" (ngSubmit)="submit()" class="period">
       <mat-form-field subscriptSizing="dynamic">
         <mat-label>{{ t('overview.period') }}</mat-label>
-        <input
-          matInput
-          formControlName="period"
-          [placeholder]="store.data()?.period ?? 'MM-YYYY'"
-          maxlength="7"
-        />
+        <input matInput formControlName="period" [placeholder]="store.data()?.period ?? 'MM-YYYY'" maxlength="7" />
         @if (form.controls.period.invalid) {
           <mat-error>{{ t('overview.periodHint') }}</mat-error>
         }
       </mat-form-field>
-      <button mat-flat-button type="submit" [disabled]="form.invalid || store.loading()">
-        {{ t('overview.load') }}
-      </button>
+      <button mat-flat-button type="submit" [disabled]="form.invalid || store.loading()">{{ t('overview.load') }}</button>
     </form>
   </header>
 
@@ -30,8 +23,8 @@
   @if (store.data(); as data) {
     <p class="summary">
       {{ t('overview.for', { period: data.period, fy: data.fy }) }}
-      · {{ t('overview.gstr1Filed', { count: data.gstr1_filed }) }} ·
-      {{ t('overview.gstr3bFiled', { count: data.gstr3b_filed }) }}
+      · {{ t('overview.gstr1Filed', { count: data.gstr1_filed }) }}
+      · {{ t('overview.gstr3bFiled', { count: data.gstr3b_filed }) }}
     </p>
 
     <ul class="counts">
@@ -75,9 +68,7 @@
               <td>{{ humanize(client.gstr3b) }}</td>
               <td class="num">{{ client.open_notices }}</td>
               <td>
-                <span [class]="'chip ' + client.priority">{{
-                  t('overview.priority.' + client.priority)
-                }}</span>
+                <span [class]="'chip ' + client.priority">{{ t('overview.priority.' + client.priority) }}</span>
               </td>
               <td>
                 {{ t('overview.action.' + client.action) }}
