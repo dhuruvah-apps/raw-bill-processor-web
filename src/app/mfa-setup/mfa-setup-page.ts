@@ -18,7 +18,16 @@ import { SessionStore } from '../core/session-store';
 
 @Component({
   selector: 'app-mfa-setup-page',
-  imports: [ReactiveFormsModule, TranslocoDirective, MatButtonModule, MatCardModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatProgressBarModule],
+  imports: [
+    ReactiveFormsModule,
+    TranslocoDirective,
+    MatButtonModule,
+    MatCardModule,
+    MatCheckboxModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatProgressBarModule,
+  ],
   templateUrl: './mfa-setup-page.html',
   styleUrl: './mfa-setup-page.scss',
 })
@@ -38,7 +47,9 @@ export class MfaSetupPage {
   readonly saved = signal(false);
 
   readonly passwordForm = this.fb.group({ password: ['', Validators.required] });
-  readonly codeForm = this.fb.group({ code: ['', [Validators.required, Validators.pattern(/^\s*\d{6}\s*$/)]] });
+  readonly codeForm = this.fb.group({
+    code: ['', [Validators.required, Validators.pattern(/^\s*\d{6}\s*$/)]],
+  });
 
   async start(): Promise<void> {
     if (this.passwordForm.invalid || this.busy()) {
@@ -46,7 +57,9 @@ export class MfaSetupPage {
     }
     await this.attempt(async () => {
       const setup = await firstValueFrom(
-        this.http.post<TotpSetupOut>(`${API}/auth/totp/setup`, { current_password: this.passwordForm.getRawValue().password }),
+        this.http.post<TotpSetupOut>(`${API}/auth/totp/setup`, {
+          current_password: this.passwordForm.getRawValue().password,
+        }),
       );
       this.secret.set(setup.secret);
       this.qr.set(await toDataURL(setup.otpauth_uri, { width: 224, margin: 1 }));
@@ -61,7 +74,9 @@ export class MfaSetupPage {
     }
     await this.attempt(async () => {
       const done = await firstValueFrom(
-        this.http.post<TotpEnabledOut>(`${API}/auth/totp/enable`, { code: this.codeForm.getRawValue().code.trim() }),
+        this.http.post<TotpEnabledOut>(`${API}/auth/totp/enable`, {
+          code: this.codeForm.getRawValue().code.trim(),
+        }),
       );
       this.recoveryCodes.set(done.recovery_codes);
       this.secret.set('');

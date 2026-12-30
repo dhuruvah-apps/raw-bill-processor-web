@@ -11,7 +11,9 @@ describe('SessionStore', () => {
   let store: InstanceType<typeof SessionStore>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     http = TestBed.inject(HttpTestingController);
     store = TestBed.inject(SessionStore);
   });
@@ -32,7 +34,9 @@ describe('SessionStore', () => {
 
   it('is signed out when there is no valid refresh cookie', async () => {
     const restored = store.restore();
-    http.expectOne(`${API}/auth/refresh`).flush({ detail: 'There is no refresh token.' }, { status: 401, statusText: 'Unauthorized' });
+    http
+      .expectOne(`${API}/auth/refresh`)
+      .flush({ detail: 'There is no refresh token.' }, { status: 401, statusText: 'Unauthorized' });
     await restored;
 
     expect(store.signedIn()).toBe(false);
@@ -54,7 +58,11 @@ describe('SessionStore', () => {
   it('asks for the cookie to carry the refresh token and signs in when no second step is needed', async () => {
     const result = store.signIn('asha', 'a password');
     const request = http.expectOne(`${API}/auth/login`);
-    expect(request.request.body).toEqual({ username: 'asha', password: 'a password', use_cookie: true });
+    expect(request.request.body).toEqual({
+      username: 'asha',
+      password: 'a password',
+      use_cookie: true,
+    });
     request.flush(tokenOut());
 
     expect(await result).toEqual({ kind: 'signed-in' });
@@ -63,7 +71,9 @@ describe('SessionStore', () => {
 
   it('asks for the second step instead of signing in, and finishes with the code', async () => {
     const result = store.signIn('asha', 'a password');
-    http.expectOne(`${API}/auth/login`).flush({ mfa_required: true, mfa_token: 'step-1', expires_in: 300 });
+    http
+      .expectOne(`${API}/auth/login`)
+      .flush({ mfa_required: true, mfa_token: 'step-1', expires_in: 300 });
 
     expect(await result).toEqual({ kind: 'second-factor', mfaToken: 'step-1' });
     expect(store.signedIn()).toBe(false);
@@ -94,7 +104,9 @@ describe('SessionStore', () => {
     await signedIn;
 
     const reloaded = store.reloadUser();
-    http.expectOne(`${API}/auth/me`).flush(userOut({ mfa_setup_required: false, totp_enabled: true }));
+    http
+      .expectOne(`${API}/auth/me`)
+      .flush(userOut({ mfa_setup_required: false, totp_enabled: true }));
     await reloaded;
 
     expect(store.user()).toMatchObject({ mfa_setup_required: false, totp_enabled: true });

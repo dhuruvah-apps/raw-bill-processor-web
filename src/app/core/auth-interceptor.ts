@@ -7,15 +7,27 @@ import { API } from '../api/types';
 import { SessionStore } from './session-store';
 
 /** The calls that are made before there is a token, or that make one: they carry no bearer and are never retried. */
-const OPEN = [`${API}/auth/login`, `${API}/auth/refresh`, `${API}/auth/logout`, `${API}/auth/oidc/status`];
+const OPEN = [
+  `${API}/auth/login`,
+  `${API}/auth/refresh`,
+  `${API}/auth/logout`,
+  `${API}/auth/oidc/status`,
+];
 
 function isOpen(url: string): boolean {
-  return OPEN.some((open) => url === open || url.startsWith(`${open}/`) || url.startsWith(`${open}?`));
+  return OPEN.some(
+    (open) => url === open || url.startsWith(`${open}/`) || url.startsWith(`${open}?`),
+  );
 }
 
 function needsTwoFactorSetup(error: HttpErrorResponse): boolean {
   const detail: unknown = error.error?.detail;
-  return error.status === 403 && typeof detail === 'object' && detail !== null && (detail as { code?: unknown }).code === 'mfa_setup_required';
+  return (
+    error.status === 403 &&
+    typeof detail === 'object' &&
+    detail !== null &&
+    (detail as { code?: unknown }).code === 'mfa_setup_required'
+  );
 }
 
 /**
@@ -31,7 +43,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const router = inject(Router);
   const withToken = (original: HttpRequest<unknown>): HttpRequest<unknown> => {
     const token = session.token();
-    return token === null ? original : original.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
+    return token === null
+      ? original
+      : original.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
   };
 
   return next(withToken(request)).pipe(

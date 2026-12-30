@@ -19,30 +19,60 @@
         <form [formGroup]="passwordForm" (ngSubmit)="submitPassword()" class="form">
           <mat-form-field>
             <mat-label>{{ t('login.username') }}</mat-label>
-            <input matInput formControlName="username" autocomplete="username" autocapitalize="none" required />
+            <input
+              matInput
+              formControlName="username"
+              autocomplete="username"
+              autocapitalize="none"
+              required
+            />
           </mat-form-field>
           <mat-form-field>
             <mat-label>{{ t('login.password') }}</mat-label>
-            <input matInput type="password" formControlName="password" autocomplete="current-password" required />
+            <input
+              matInput
+              type="password"
+              formControlName="password"
+              autocomplete="current-password"
+              required
+            />
           </mat-form-field>
-          <button mat-flat-button type="submit" [disabled]="passwordForm.invalid || busy()">{{ t('login.submit') }}</button>
+          <button mat-flat-button type="submit" [disabled]="passwordForm.invalid || busy()">
+            {{ t('login.submit') }}
+          </button>
         </form>
 
         @if (oidc().enabled) {
           <p class="or">{{ t('login.or') }}</p>
-          <button mat-stroked-button type="button" class="provider" (click)="signInThroughProvider()">{{ t('login.oidc') }}</button>
+          <button
+            mat-stroked-button
+            type="button"
+            class="provider"
+            (click)="signInThroughProvider()"
+          >
+            {{ t('login.oidc') }}
+          </button>
         }
       } @else {
         <form [formGroup]="codeForm" (ngSubmit)="submitCode()" class="form">
           <p>{{ t('login.codeIntro') }}</p>
           <mat-form-field>
             <mat-label>{{ t('login.code') }}</mat-label>
-            <input matInput formControlName="code" autocomplete="one-time-code" inputmode="text" autocapitalize="none" required />
+            <input
+              matInput
+              formControlName="code"
+              autocomplete="one-time-code"
+              inputmode="text"
+              autocapitalize="none"
+              required
+            />
             <mat-hint>{{ t('login.codeHint') }}</mat-hint>
           </mat-form-field>
           <div class="actions">
             <button mat-button type="button" (click)="back()">{{ t('login.back') }}</button>
-            <button mat-flat-button type="submit" [disabled]="codeForm.invalid || busy()">{{ t('login.verify') }}</button>
+            <button mat-flat-button type="submit" [disabled]="codeForm.invalid || busy()">
+              {{ t('login.verify') }}
+            </button>
           </div>
         </form>
       }

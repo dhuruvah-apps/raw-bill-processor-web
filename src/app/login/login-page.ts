@@ -15,11 +15,27 @@ import { API, type OidcStatusOut } from '../api/types';
 import { describe } from '../core/errors';
 import { SessionStore } from '../core/session-store';
 
-const OIDC_ERRORS = ['denied', 'invalid', 'expired', 'failed', 'not_registered', 'inactive', 'provider_unreachable'];
+const OIDC_ERRORS = [
+  'denied',
+  'invalid',
+  'expired',
+  'failed',
+  'not_registered',
+  'inactive',
+  'provider_unreachable',
+];
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, TranslocoDirective, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatProgressBarModule],
+  imports: [
+    ReactiveFormsModule,
+    TranslocoDirective,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatProgressBarModule,
+  ],
   templateUrl: './login-page.html',
   styleUrl: './login-page.scss',
 })
@@ -37,7 +53,9 @@ export class LoginPage {
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
   readonly oidc = toSignal(
-    this.http.get<OidcStatusOut>(`${API}/auth/oidc/status`).pipe(catchError(() => of<OidcStatusOut>({ enabled: false }))),
+    this.http
+      .get<OidcStatusOut>(`${API}/auth/oidc/status`)
+      .pipe(catchError(() => of<OidcStatusOut>({ enabled: false }))),
     { initialValue: { enabled: false } as OidcStatusOut },
   );
 
@@ -76,7 +94,10 @@ export class LoginPage {
       return;
     }
     await this.attempt(async () => {
-      await this.session.completeSecondFactor(this.mfaToken, this.codeForm.getRawValue().code.trim());
+      await this.session.completeSecondFactor(
+        this.mfaToken,
+        this.codeForm.getRawValue().code.trim(),
+      );
       await this.finish();
     });
   }
@@ -109,12 +130,19 @@ export class LoginPage {
   }
 
   private async finish(): Promise<void> {
-    await this.router.navigateByUrl(this.session.user()?.mfa_setup_required ? '/mfa-setup' : this.safeReturnUrl());
+    await this.router.navigateByUrl(
+      this.session.user()?.mfa_setup_required ? '/mfa-setup' : this.safeReturnUrl(),
+    );
   }
 
   /** Only a path of this app: a link made by someone else must not send a signed-in person to another site. */
   private safeReturnUrl(): string {
     const url = this.returnUrl();
-    return url !== undefined && url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/login') ? url : '/';
+    return url !== undefined &&
+      url.startsWith('/') &&
+      !url.startsWith('//') &&
+      !url.startsWith('/login')
+      ? url
+      : '/';
   }
 }

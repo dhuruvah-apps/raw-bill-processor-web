@@ -1,8 +1,8 @@
 # Raw Bill Processor: web
 
 The browser front end of [Raw Bill Processor](../raw-bill-processor), built on its REST API (`/api/v1`). Angular 22, built with
-Rspack, state in NgRx SignalStore, Angular Material, texts in Transloco, linted with oxlint, tested with Vitest. Packages
-are managed with pnpm.
+Rspack, state in NgRx SignalStore, Angular Material, texts in Transloco, linted with oxlint, formatted with oxfmt, tested with
+Vitest. Packages are managed with pnpm.
 
 ## Run it
 
@@ -15,13 +15,14 @@ The dev server proxies `/api` to the API (`proxy.conf.json`), so the page and th
 works as it does in production. Start the API from the backend repo with `poetry run gst-api serve` (and create the first
 admin with `poetry run gst-api create-admin <name>`; admins must set up two-factor sign-in on first sign-in).
 
-| Command | What it does |
-| --- | --- |
-| `pnpm start` | Dev server with live reload (`rspack serve`) |
-| `pnpm build` | Production build into `dist/browser` (`rspack build`) |
-| `pnpm lint` | oxlint; warnings fail it |
-| `pnpm test` | Unit tests (Vitest, through the Angular test builder) |
-| `pnpm api:types` | Regenerate `src/app/api/schema.d.ts` from `openapi.json` |
+| Command          | What it does                                              |
+| ---------------- | --------------------------------------------------------- |
+| `pnpm start`     | Dev server with live reload (`rspack serve`)              |
+| `pnpm build`     | Production build into `dist/browser` (`rspack build`)     |
+| `pnpm lint`      | oxlint; warnings fail it                                  |
+| `pnpm format`    | oxfmt, writes the formatting (`pnpm format:check` checks) |
+| `pnpm test`      | Unit tests (Vitest, through the Angular test builder)     |
+| `pnpm api:types` | Regenerate `src/app/api/schema.d.ts` from `openapi.json`  |
 
 ## The API contract
 
