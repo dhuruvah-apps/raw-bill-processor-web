@@ -1,0 +1,126 @@
+<section class="bills" *transloco="let t">
+  <header class="header">
+    <h1>{{ t('bills.title') }}</h1>
+    <form [formGroup]="form" (ngSubmit)="submitPeriod()" class="period">
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ t('overview.period') }}</mat-label>
+        <input matInput formControlName="period" placeholder="MM-YYYY" maxlength="7" />
+        @if (form.controls.period.invalid) {
+          <mat-error>{{ t('overview.periodHint') }}</mat-error>
+        }
+      </mat-form-field>
+      <button mat-flat-button type="submit" [disabled]="form.invalid">{{ t('overview.load') }}</button>
+    </form>
+  </header>
+
+  @if (store.summary().length > 0) {
+    <p class="muted legend">{{ t('bills.legend') }}</p>
+    <ul class="clients">
+      @for (client of store.summary(); track client.client_code) {
+        <li>
+          <button
+            type="button"
+            class="client"
+            [class.selected]="store.clientCode() === client.client_code"
+            (click)="store.setClient(store.clientCode() === client.client_code ? null : client.client_code)"
+          >
+            <strong>{{ client.client_code }}</strong>
+            <span class="counts">
+              <span [title]="t('bills.status.PENDING')">{{ client.waiting }}</span>
+              <span [title]="t('bills.status.APPROVED')">{{ client.approved }}</span>
+              <span [title]="t('bills.status.REJECTED')">{{ client.rejected }}</span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="filters">
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ t('bills.show') }}</mat-label>
+      <mat-select [value]="store.status()" (selectionChange)="store.setStatus($event.value)">
+        @for (status of statuses; track status) {
+          <mat-option [value]="status">{{ t('bills.status.' + status) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ t('bills.client') }}</mat-label>
+      <mat-select [value]="store.clientCode()" (selectionChange)="store.setClient($event.value)">
+        <mat-option [value]="null">{{ t('bills.allClients') }}</mat-option>
+        @for (client of store.summary(); track client.client_code) {
+          <mat-option [value]="client.client_code">{{ client.client_code }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (store.loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (store.error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (store.page(); as page) {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ t('bills.client') }}</th>
+            <th>{{ t('bills.invoice') }}</th>
+            <th>{{ t('bills.party') }}</th>
+            <th>{{ t('bills.type') }}</th>
+            <th class="num">{{ t('bills.taxable') }}</th>
+            <th class="num">{{ t('bills.tax') }}</th>
+            <th class="num">{{ t('bills.total') }}</th>
+            <th>{{ t('bills.statusHeading') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (bill of page.items; track bill.record_hash) {
+            <tr>
+              <td>{{ bill.client_code }}</td>
+              <td>
+                <a [routerLink]="['/bills', bill.record_hash]" [queryParams]="queryFor()">{{ bill.invoice_no || t('bills.noNumber') }}</a>
+                <div class="muted">{{ bill.invoice_date | shortDate }}</div>
+              </td>
+              <td>
+                {{ bill.counterparty_name }}
+                <div class="muted">{{ bill.counterparty_gstin }}</div>
+              </td>
+              <td>
+                {{ t('bills.direction.' + bill.supply_direction) }}
+                <div class="muted">{{ bill.voucher_type }}</div>
+              </td>
+              <td class="num">{{ bill.taxable_value | rupees }}</td>
+              <td class="num">{{ tax(bill) | rupees }}</td>
+              <td class="num">{{ bill.grand_total | rupees }}</td>
+              <td>
+                <span [class]="'chip ' + bill.approval_status">{{ t('bills.status.' + bill.approval_status) }}</span>
+                @if (bill.needs_confirmation) {
+                  <span class="chip flag" [title]="t('bills.guessHint')">{{ t('bills.confirmRates') }}</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="muted">{{ t('bills.empty') }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pager">
+      <span class="muted">{{ t('bills.range', { from: store.from(), to: store.to(), total: store.total() }) }}</span>
+      <button mat-stroked-button type="button" [disabled]="!store.hasPrevious() || store.loading()" (click)="store.previousPage()">
+        {{ t('bills.previous') }}
+      </button>
+      <button mat-stroked-button type="button" [disabled]="!store.hasNext() || store.loading()" (click)="store.nextPage()">
+        {{ t('bills.next') }}
+      </button>
+    </div>
+  }
+</section>

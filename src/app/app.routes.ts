@@ -11,6 +11,8 @@ export const routes: Routes = [
     loadComponent: () => import('./shell/shell').then((m) => m.Shell),
     children: [
       { path: '', pathMatch: 'full', loadComponent: () => import('./overview/overview-page').then((m) => m.OverviewPage) },
+      { path: 'bills', loadComponent: () => import('./bills/bills-page').then((m) => m.BillsPage) },
+      { path: 'bills/:hash', loadComponent: () => import('./bills/bill-page').then((m) => m.BillPage) },
     ],
   },
   { path: '**', redirectTo: '' },

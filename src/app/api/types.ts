@@ -13,6 +13,12 @@ export type TotpEnabledOut = Schemas['TotpEnabledOut'];
 export type OidcStatusOut = Schemas['OidcStatusOut'];
 export type PracticeOverviewOut = Schemas['PracticeOverviewOut'];
 export type ClientOverviewOut = Schemas['ClientOverviewOut'];
+export type BillOut = Schemas['BillOut'];
+export type BillPage = Schemas['BillPage'];
+export type BillEditIn = Schemas['BillEditIn'];
+export type ClientBillCounts = Schemas['ClientBillCounts'];
+export type ApprovalStatus = BillOut['approval_status'];
+export type DecisionIn = Schemas['DecisionIn'];
 
 export const API = '/api/v1';
 /** Sent with a cookie-borne refresh: a page on another site cannot add a custom header (the API's CSRF guard). */

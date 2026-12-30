@@ -1,4 +1,40 @@
-import type { TokenOut, UserOut } from '../api/types';
+import type { BillOut, TokenOut, UserOut } from '../api/types';
+
+export function billOut(changes: Partial<BillOut> = {}): BillOut {
+  return {
+    record_hash: 'h1',
+    client_code: 'C100',
+    client_gstin: '33AABCT1234D1Z1',
+    period: '11-2026',
+    approval_status: 'PENDING',
+    queued_at: '',
+    operator: '',
+    decided_at: '',
+    rejection_reason: '',
+    supply_direction: 'PURCHASE',
+    voucher_type: 'INV',
+    invoice_no: 'INV-1',
+    invoice_date: '2026-11-05',
+    counterparty_gstin: '27AAPFU0939F1ZV',
+    counterparty_name: 'Vendor',
+    pos_state_code: '27',
+    hsn_sac: '9983',
+    taxable_value: 1000,
+    cgst: 0,
+    sgst: 0,
+    igst: 180,
+    cess: 0,
+    grand_total: 1180,
+    items: [],
+    source_file: 'INV-1.pdf',
+    review_notes: [],
+    needs_confirmation: false,
+    original_invoice_no: '',
+    original_invoice_date: '',
+    against_b2cl: '',
+    ...changes,
+  };
+}
 
 export function userOut(changes: Partial<UserOut> = {}): UserOut {
   return {

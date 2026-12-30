@@ -3,6 +3,7 @@
     <span class="brand">{{ t('app.name') }}</span>
     <nav class="nav">
       <a mat-button routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ t('shell.overview') }}</a>
+      <a mat-button routerLink="/bills" routerLinkActive="active">{{ t('shell.bills') }}</a>
     </nav>
     <span class="spacer"></span>
     @if (user(); as current) {
