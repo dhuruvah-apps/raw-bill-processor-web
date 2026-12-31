@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { catchError, from, switchMap, throwError } from 'rxjs';
 
 import { API } from '../api/types';
+import { codeOf } from './errors';
 import { SessionStore } from './session-store';
 
 /** The calls that are made before there is a token, or that make one: they carry no bearer and are never retried. */
@@ -14,8 +15,7 @@ function isOpen(url: string): boolean {
 }
 
 function needsTwoFactorSetup(error: HttpErrorResponse): boolean {
-  const detail: unknown = error.error?.detail;
-  return error.status === 403 && typeof detail === 'object' && detail !== null && (detail as { code?: unknown }).code === 'mfa_setup_required';
+  return error.status === 403 && codeOf(error) === 'mfa_setup_required';
 }
 
 /**

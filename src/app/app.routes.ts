@@ -3,16 +3,16 @@ import type { Routes } from '@angular/router';
 import { authGuard, guestGuard, signedInGuard } from './core/guards';
 
 export const routes: Routes = [
-  { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./login/login-page').then((m) => m.LoginPage) },
-  { path: 'mfa-setup', canActivate: [signedInGuard], loadComponent: () => import('./mfa-setup/mfa-setup-page').then((m) => m.MfaSetupPage) },
+  { path: 'login', canActivate: [guestGuard], loadComponent: async () => (await import('./login/login-page')).LoginPage },
+  { path: 'mfa-setup', canActivate: [signedInGuard], loadComponent: async () => (await import('./mfa-setup/mfa-setup-page')).MfaSetupPage },
   {
     path: '',
     canActivate: [authGuard],
-    loadComponent: () => import('./shell/shell').then((m) => m.Shell),
+    loadComponent: async () => (await import('./shell/shell')).Shell,
     children: [
-      { path: '', pathMatch: 'full', loadComponent: () => import('./overview/overview-page').then((m) => m.OverviewPage) },
-      { path: 'bills', loadComponent: () => import('./bills/bills-page').then((m) => m.BillsPage) },
-      { path: 'bills/:hash', loadComponent: () => import('./bills/bill-page').then((m) => m.BillPage) },
+      { path: '', pathMatch: 'full', loadComponent: async () => (await import('./overview/overview-page')).OverviewPage },
+      { path: 'bills', loadComponent: async () => (await import('./bills/bills-page')).BillsPage },
+      { path: 'bills/:hash', loadComponent: async () => (await import('./bills/bill-page')).BillPage },
     ],
   },
   { path: '**', redirectTo: '' },

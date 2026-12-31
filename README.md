@@ -1,7 +1,7 @@
 # Raw Bill Processor: web
 
 The browser front end of [Raw Bill Processor](../raw-bill-processor), built on its REST API (`/api/v1`). Angular 22, built with
-Rspack, state in NgRx SignalStore, Angular Material, texts in Transloco, linted with oxlint, tested with Vitest. Packages
+Rspack, state in NgRx SignalStore, Angular Material, texts in Transloco, linted with oxlint (type-aware) and ESLint (templates), tested with Vitest. Packages
 are managed with pnpm.
 
 ## Run it
@@ -19,7 +19,7 @@ admin with `poetry run gst-api create-admin <name>`; admins must set up two-fact
 | --- | --- |
 | `pnpm start` | Dev server with live reload (`rspack serve`) |
 | `pnpm build` | Production build into `dist/browser` (`rspack build`) |
-| `pnpm lint` | oxlint; warnings fail it |
+| `pnpm lint` | oxlint with type-aware rules (`oxlint-tsgolint`), then ESLint for Angular templates, the Angular rules and the NgRx signals rules; warnings fail it |
 | `pnpm test` | Unit tests (Vitest, through the Angular test builder) |
 | `pnpm api:types` | Regenerate `src/app/api/schema.d.ts` from `openapi.json` |
 

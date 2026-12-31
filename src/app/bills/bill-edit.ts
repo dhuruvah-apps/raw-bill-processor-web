@@ -32,15 +32,34 @@ const NUMBER_TOLERANCE = 0.005;
 const NUMERIC_ITEM_FIELDS: readonly ItemField[] = ['quantity', 'rate', 'taxable_value', 'tax_rate'];
 
 export function valuesOf(bill: BillOut): BillValues {
-  const values = {} as BillValues;
-  for (const field of TEXT_FIELDS) {
-    values[field] = bill[field];
-  }
-  for (const field of AMOUNT_FIELDS) {
-    values[field] = bill[field].toFixed(2);
-  }
-  return values;
+  return {
+    counterparty_gstin: bill.counterparty_gstin,
+    counterparty_name: bill.counterparty_name,
+    invoice_no: bill.invoice_no,
+    invoice_date: bill.invoice_date,
+    pos_state_code: bill.pos_state_code,
+    hsn_sac: bill.hsn_sac,
+    original_invoice_no: bill.original_invoice_no,
+    original_invoice_date: bill.original_invoice_date,
+    against_b2cl: bill.against_b2cl,
+    taxable_value: bill.taxable_value.toFixed(2),
+    cgst: bill.cgst.toFixed(2),
+    sgst: bill.sgst.toFixed(2),
+    igst: bill.igst.toFixed(2),
+    cess: bill.cess.toFixed(2),
+    grand_total: bill.grand_total.toFixed(2),
+  };
 }
+
+export const NO_ITEM: ItemValues = {
+  item_description: '',
+  hsn_sac: '',
+  quantity: '',
+  unit: '',
+  rate: '',
+  taxable_value: '',
+  tax_rate: '',
+};
 
 export function itemValuesOf(bill: BillOut): ItemValues[] {
   return bill.items.map((item) => ({

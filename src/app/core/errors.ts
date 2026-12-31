@@ -2,6 +2,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 export const GENERIC_ERROR = 'The request failed. Try again.';
 
+/** The `detail` of an error body from the API, whatever shape it has. */
+function detailOf(error: HttpErrorResponse): unknown {
+  const body: unknown = error.error;
+  return typeof body === 'object' && body !== null && 'detail' in body ? body.detail : undefined;
+}
+
 /** The reason an API call failed, in the words the API gave (its `detail`, which can be text, `{message}` or a list of field problems). */
 export function describe(error: unknown, fallback = GENERIC_ERROR): string {
   if (!(error instanceof HttpErrorResponse)) {
@@ -10,7 +16,7 @@ export function describe(error: unknown, fallback = GENERIC_ERROR): string {
   if (error.status === 0) {
     return 'The server could not be reached.';
   }
-  const detail: unknown = error.error?.detail;
+  const detail = detailOf(error);
   if (typeof detail === 'string') {
     return detail;
   }
@@ -31,6 +37,6 @@ export function codeOf(error: unknown): string | null {
   if (!(error instanceof HttpErrorResponse)) {
     return null;
   }
-  const code: unknown = (error.error?.detail as { code?: unknown } | undefined)?.code;
-  return typeof code === 'string' ? code : null;
+  const detail = detailOf(error);
+  return typeof detail === 'object' && detail !== null && 'code' in detail && typeof detail.code === 'string' ? detail.code : null;
 }

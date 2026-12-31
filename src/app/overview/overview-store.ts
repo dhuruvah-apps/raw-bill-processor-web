@@ -20,10 +20,14 @@ export const OverviewStore = signalStore(
     /** Load the overview of a period (MM-YYYY), or of the starting period in Settings when `null`. A newer request cancels an older one. */
     load: rxMethod<string | null>(
       pipe(
-        tap(() => patchState(store, { loading: true, error: null })),
+        tap(() => {
+          patchState(store, { loading: true, error: null });
+        }),
         switchMap((period) =>
           http.get<PracticeOverviewOut>(`${API}/compliance/overview`, { params: period === null ? {} : { period } }).pipe(
-            tap((data) => patchState(store, { data, loading: false })),
+            tap((data) => {
+              patchState(store, { data, loading: false });
+            }),
             catchError((error: unknown) => {
               patchState(store, { loading: false, error: describe(error) });
               return EMPTY;

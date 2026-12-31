@@ -58,7 +58,9 @@ export class BillPage {
   constructor() {
     effect(() => {
       this.store.load({ hash: this.hash(), period: this.period() ?? null });
-      untracked(() => this.editing.set(false));
+      untracked(() => {
+        this.editing.set(false);
+      });
     });
   }
 

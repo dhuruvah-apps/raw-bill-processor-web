@@ -106,7 +106,9 @@ export class SourceViewer {
       }
       const url = URL.createObjectURL(blob);
       this.address.set(url);
-      onCleanup(() => URL.revokeObjectURL(url));
+      onCleanup(() => {
+        URL.revokeObjectURL(url);
+      });
     });
   }
 }

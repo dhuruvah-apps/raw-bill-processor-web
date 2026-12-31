@@ -45,12 +45,12 @@ export const BillStore = signalStore(
       }
     };
 
-    const edit = (body: BillEditIn): Promise<BillOut | null> => {
+    const edit = async (body: BillEditIn): Promise<BillOut | null> => {
       const bill = store.bill();
       if (bill === null) {
-        return Promise.resolve(null);
+        return null;
       }
-      return change(() =>
+      return change(async () =>
         firstValueFrom(http.patch<BillOut>(`${API}/bills/${encodeURIComponent(bill.record_hash)}`, body, { params: params(store.period()) })),
       );
     };
@@ -58,10 +58,14 @@ export const BillStore = signalStore(
     return {
       load: rxMethod<{ hash: string; period: string | null }>(
         pipe(
-          tap(({ period }) => patchState(store, { loading: true, error: null, problem: null, period, bill: null })),
+          tap(({ period }) => {
+            patchState(store, { loading: true, error: null, problem: null, period, bill: null });
+          }),
           switchMap(({ hash, period }) =>
             http.get<BillOut>(`${API}/bills/${encodeURIComponent(hash)}`, { params: params(period) }).pipe(
-              tap((bill) => patchState(store, { bill, loading: false })),
+              tap((bill) => {
+                patchState(store, { bill, loading: false });
+              }),
               catchError((error: unknown) => {
                 patchState(store, { loading: false, error: describe(error) });
                 return EMPTY;
@@ -72,12 +76,12 @@ export const BillStore = signalStore(
       ),
 
       /** Approve or reject the bill. */
-      decide(status: 'APPROVED' | 'REJECTED', reason: string): Promise<BillOut | null> {
+      async decide(status: 'APPROVED' | 'REJECTED', reason: string): Promise<BillOut | null> {
         const bill = store.bill();
         if (bill === null) {
-          return Promise.resolve(null);
+          return null;
         }
-        return change(() =>
+        return change(async () =>
           firstValueFrom(
             http.post<BillOut>(`${API}/bills/${encodeURIComponent(bill.record_hash)}/decision`, { status, reason }, { params: params(store.period()) }),
           ),
@@ -88,7 +92,7 @@ export const BillStore = signalStore(
       edit,
 
       /** The operator checked the rates and codes the tool guessed. */
-      confirmRates(): Promise<BillOut | null> {
+      async confirmRates(): Promise<BillOut | null> {
         return edit({ changes: {}, confirm_guess: true });
       },
 

@@ -24,8 +24,12 @@ export const SessionStore = signalStore(
   withMethods((store, http = inject(HttpClient)) => {
     let refreshing: Promise<boolean> | null = null;
 
-    const adopt = (reply: TokenOut): void => patchState(store, { user: reply.user, token: reply.access_token });
-    const clear = (): void => patchState(store, { user: null, token: null });
+    const adopt = (reply: TokenOut): void => {
+      patchState(store, { user: reply.user, token: reply.access_token });
+    };
+    const clear = (): void => {
+      patchState(store, { user: null, token: null });
+    };
 
     const requestRefresh = async (): Promise<boolean> => {
       try {
@@ -41,7 +45,7 @@ export const SessionStore = signalStore(
       clear,
 
       /** Swap the refresh cookie for a new access token. Calls made together share one request, because a refresh token works once. */
-      refresh(): Promise<boolean> {
+      async refresh(): Promise<boolean> {
         refreshing ??= requestRefresh().finally(() => {
           refreshing = null;
         });

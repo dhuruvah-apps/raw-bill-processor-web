@@ -16,7 +16,9 @@ describe('SessionStore', () => {
     store = TestBed.inject(SessionStore);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+  });
 
   it('is signed in again when the browser still has a refresh cookie', async () => {
     const restored = store.restore();

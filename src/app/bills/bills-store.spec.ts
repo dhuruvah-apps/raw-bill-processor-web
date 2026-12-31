@@ -26,7 +26,9 @@ describe('BillsStore', () => {
     TestBed.tick(); // the store starts loading when its effects run
   });
 
-  afterEach(() => ctrl.verify());
+  afterEach(() => {
+    ctrl.verify();
+  });
 
   it('starts with the bills waiting for review, and how many each client has', () => {
     const request = listRequest();

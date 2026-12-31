@@ -31,7 +31,13 @@ interface ListQuery {
 
 /** Only the values that are set: the API takes a missing parameter as "use the default". */
 function params(values: Record<string, string | number | null>): Record<string, string | number> {
-  return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== null)) as Record<string, string | number>;
+  const set: Record<string, string | number> = {};
+  for (const [name, value] of Object.entries(values)) {
+    if (value !== null) {
+      set[name] = value;
+    }
+  }
+  return set;
 }
 
 /** The bills of a period, filtered and paged, and how many each client has waiting, approved and rejected. */
@@ -49,7 +55,9 @@ export const BillsStore = signalStore(
     /** Fetch the page for a query; a newer query cancels an older one still in flight. */
     loadList: rxMethod<ListQuery>(
       pipe(
-        tap(() => patchState(store, { loading: true, error: null })),
+        tap(() => {
+          patchState(store, { loading: true, error: null });
+        }),
         switchMap((query) =>
           http
             .get<BillPage>(`${API}/bills`, {
@@ -62,7 +70,9 @@ export const BillsStore = signalStore(
               }),
             })
             .pipe(
-              tap((page) => patchState(store, { page, loading: false })),
+              tap((page) => {
+                patchState(store, { page, loading: false });
+              }),
               catchError((error: unknown) => {
                 patchState(store, { loading: false, error: describe(error) });
                 return EMPTY;
@@ -76,18 +86,30 @@ export const BillsStore = signalStore(
       pipe(
         switchMap((period) =>
           http.get<ClientBillCounts[]>(`${API}/bills/summary`, { params: params({ period }) }).pipe(
-            tap((summary) => patchState(store, { summary })),
+            tap((summary) => {
+              patchState(store, { summary });
+            }),
             catchError(() => EMPTY), // the counts are a convenience: the list still works without them
           ),
         ),
       ),
     ),
 
-    setPeriod: (period: string | null) => patchState(store, { period, offset: 0, clientCode: null }),
-    setStatus: (status: StatusFilter) => patchState(store, { status, offset: 0 }),
-    setClient: (clientCode: string | null) => patchState(store, { clientCode, offset: 0 }),
-    nextPage: () => patchState(store, { offset: store.offset() + PAGE_SIZE }),
-    previousPage: () => patchState(store, { offset: Math.max(0, store.offset() - PAGE_SIZE) }),
+    setPeriod: (period: string | null): void => {
+      patchState(store, { period, offset: 0, clientCode: null });
+    },
+    setStatus: (status: StatusFilter): void => {
+      patchState(store, { status, offset: 0 });
+    },
+    setClient: (clientCode: string | null): void => {
+      patchState(store, { clientCode, offset: 0 });
+    },
+    nextPage: (): void => {
+      patchState(store, { offset: store.offset() + PAGE_SIZE });
+    },
+    previousPage: (): void => {
+      patchState(store, { offset: Math.max(0, store.offset() - PAGE_SIZE) });
+    },
   })),
   withHooks({
     onInit(store) {

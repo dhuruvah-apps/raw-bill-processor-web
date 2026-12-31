@@ -32,7 +32,9 @@ describe('authInterceptor', () => {
     router = TestBed.inject(Router);
   });
 
-  afterEach(() => ctrl.verify());
+  afterEach(() => {
+    ctrl.verify();
+  });
 
   it('puts the access token on calls to the API', async () => {
     await signIn();
@@ -96,7 +98,9 @@ describe('authInterceptor', () => {
     http.get(`${API}/bills`).subscribe({ error: (error: unknown) => (failure = error) });
     ctrl.expectOne(`${API}/bills`).flush({}, { status: 401, statusText: 'Unauthorized' });
     ctrl.expectOne(`${API}/auth/refresh`).flush({}, { status: 401, statusText: 'Unauthorized' });
-    await vi.waitFor(() => expect(failure).toBeInstanceOf(HttpErrorResponse));
+    await vi.waitFor(() => {
+      expect(failure).toBeInstanceOf(HttpErrorResponse);
+    });
 
     expect(navigate).toHaveBeenCalledWith(['/login'], expect.anything());
     expect(TestBed.inject(SessionStore).signedIn()).toBe(false);

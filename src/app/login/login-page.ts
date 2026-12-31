@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -7,7 +7,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { catchError, of } from 'rxjs';
 
@@ -16,6 +16,7 @@ import { describe } from '../core/errors';
 import { SessionStore } from '../core/session-store';
 
 const OIDC_ERRORS = ['denied', 'invalid', 'expired', 'failed', 'not_registered', 'inactive', 'provider_unreachable'];
+const NO_OIDC: OidcStatusOut = { enabled: false };
 
 @Component({
   selector: 'app-login-page',
@@ -31,14 +32,16 @@ export class LoginPage {
   private mfaToken = '';
 
   readonly returnUrl = input<string | undefined>(undefined);
-  readonly oidcError = input<string | undefined>(undefined, { alias: 'oidc_error' });
+  private readonly query = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
+  /** The reason the provider sign-in failed, as the API sent it back in `?oidc_error=`. */
+  readonly oidcError = computed(() => this.query().get('oidc_error') ?? undefined);
 
   readonly step = signal<'password' | 'code'>('password');
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
   readonly oidc = toSignal(
-    this.http.get<OidcStatusOut>(`${API}/auth/oidc/status`).pipe(catchError(() => of<OidcStatusOut>({ enabled: false }))),
-    { initialValue: { enabled: false } as OidcStatusOut },
+    this.http.get<OidcStatusOut>(`${API}/auth/oidc/status`).pipe(catchError(() => of(NO_OIDC))),
+    { initialValue: NO_OIDC },
   );
 
   readonly passwordForm = this.fb.group({

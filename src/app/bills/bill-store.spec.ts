@@ -14,7 +14,9 @@ describe('BillStore', () => {
     store.load({ hash: 'h1', period: '11-2026' });
     TestBed.tick();
     ctrl.expectOne(`${API}/bills/h1?period=11-2026`).flush(billOut(changes));
-    await vi.waitFor(() => expect(store.bill()).not.toBeNull());
+    await vi.waitFor(() => {
+      expect(store.bill()).not.toBeNull();
+    });
   }
 
   beforeEach(() => {
@@ -25,7 +27,9 @@ describe('BillStore', () => {
     store = TestBed.inject(BillStore);
   });
 
-  afterEach(() => ctrl.verify());
+  afterEach(() => {
+    ctrl.verify();
+  });
 
   it('loads a bill of a period', async () => {
     await open({ invoice_no: 'INV-9' });
