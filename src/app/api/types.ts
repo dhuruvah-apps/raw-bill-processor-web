@@ -19,6 +19,7 @@ export type BillEditIn = Schemas['BillEditIn'];
 export type ClientBillCounts = Schemas['ClientBillCounts'];
 export type ApprovalStatus = BillOut['approval_status'];
 export type DecisionIn = Schemas['DecisionIn'];
+export type JobOut = Schemas['JobOut'];
 
 export const API = '/api/v1';
 /** Sent with a cookie-borne refresh: a page on another site cannot add a custom header (the API's CSRF guard). */

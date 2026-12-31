@@ -1,4 +1,4 @@
-import { Component, effect, inject, input } from '@angular/core';
+import { Component, effect, inject, input, untracked } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,6 +9,9 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import type { BillOut } from '../api/types';
+import { SessionStore } from '../core/session-store';
+import { JobPanel } from '../jobs/job-panel';
+import { JobStore } from '../jobs/job-store';
 import { RupeesPipe, ShortDatePipe } from '../shared/format';
 import { BillsStore, type StatusFilter } from './bills-store';
 
@@ -27,6 +30,7 @@ const STATUSES: readonly StatusFilter[] = ['PENDING', 'APPROVED', 'REJECTED', 'A
     MatSelectModule,
     RupeesPipe,
     ShortDatePipe,
+    JobPanel,
   ],
   providers: [BillsStore],
   templateUrl: './bills-page.html',
@@ -34,8 +38,11 @@ const STATUSES: readonly StatusFilter[] = ['PENDING', 'APPROVED', 'REJECTED', 'A
 })
 export class BillsPage {
   protected readonly store = inject(BillsStore);
+  protected readonly jobs = inject(JobStore);
+  protected readonly session = inject(SessionStore);
   private readonly router = inject(Router);
   protected readonly statuses = STATUSES;
+  private seenCompletions = this.jobs.completions();
 
   /** From the address (`?period=11-2026`), so a list can be linked to. */
   readonly period = input<string | undefined>(undefined);
@@ -50,6 +57,20 @@ export class BillsPage {
       this.store.setPeriod(period);
       this.form.controls.period.setValue(period ?? '', { emitEvent: false });
     });
+    // A job that finishes while this page is open has read new bills: show them.
+    effect(() => {
+      const completions = this.jobs.completions();
+      if (completions !== this.seenCompletions) {
+        this.seenCompletions = completions;
+        untracked(() => {
+          this.store.refresh();
+        });
+      }
+    });
+  }
+
+  protected async startJob(kind: 'process' | 'retry'): Promise<void> {
+    await this.jobs.start(kind, this.store.period());
   }
 
   protected submitPeriod(): void {

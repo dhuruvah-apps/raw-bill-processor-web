@@ -63,6 +63,19 @@ describe('BillsStore', () => {
     expect([store.hasPrevious(), store.hasNext()]).toEqual([true, true]);
   });
 
+  it('loads the list and the counts again on request, keeping the filters', () => {
+    listRequest().flush(page(2));
+    ctrl.expectOne(`${API}/bills/summary`).flush([]);
+
+    store.refresh();
+    TestBed.tick();
+
+    const again = listRequest();
+    expect(again.request.params.get('approval_status')).toBe('PENDING');
+    again.flush(page(2));
+    ctrl.expectOne(`${API}/bills/summary`).flush([]);
+  });
+
   it('goes back to the first page when the filter changes', () => {
     listRequest().flush(page(120, 50));
     ctrl.expectOne(`${API}/bills/summary`).flush([]);

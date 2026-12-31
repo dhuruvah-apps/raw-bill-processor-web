@@ -1,4 +1,4 @@
-import type { BillOut, TokenOut, UserOut } from '../api/types';
+import type { BillOut, JobOut, TokenOut, UserOut } from '../api/types';
 
 export function billOut(changes: Partial<BillOut> = {}): BillOut {
   return {
@@ -32,6 +32,22 @@ export function billOut(changes: Partial<BillOut> = {}): BillOut {
     original_invoice_no: '',
     original_invoice_date: '',
     against_b2cl: '',
+    ...changes,
+  };
+}
+
+export function jobOut(changes: Partial<JobOut> = {}): JobOut {
+  return {
+    id: 'j1',
+    kind: 'process-bills',
+    status: 'running',
+    submitted_by: 'asha',
+    submitted_at: '',
+    started_at: '',
+    finished_at: '',
+    result: {},
+    error: '',
+    messages: [],
     ...changes,
   };
 }

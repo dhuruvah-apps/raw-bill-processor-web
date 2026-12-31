@@ -34,9 +34,22 @@ export function describe(error: unknown, fallback = GENERIC_ERROR): string {
 
 /** The `code` the API put in a 409 or 403 `detail`, when there is one. */
 export function codeOf(error: unknown): string | null {
+  return textFieldOf(error, 'code');
+}
+
+/** The `job_id` the API put in the 409 for a job of that kind that is already waiting or running. */
+export function jobIdOf(error: unknown): string | null {
+  return textFieldOf(error, 'job_id');
+}
+
+function textFieldOf(error: unknown, field: string): string | null {
   if (!(error instanceof HttpErrorResponse)) {
     return null;
   }
   const detail = detailOf(error);
-  return typeof detail === 'object' && detail !== null && 'code' in detail && typeof detail.code === 'string' ? detail.code : null;
+  if (typeof detail !== 'object' || detail === null) {
+    return null;
+  }
+  const value: unknown = Reflect.get(detail, field);
+  return typeof value === 'string' ? value : null;
 }

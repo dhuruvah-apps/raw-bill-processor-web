@@ -140,6 +140,29 @@
       "nothing": "Nothing was changed."
     }
   },
+  "jobs": {
+    "process": "Process bills",
+    "retry": "Retry failed files",
+    "starting": "Starting…",
+    "dismiss": "Dismiss",
+    "failedPlain": "The job failed.",
+    "pausedNote": "Bills are being read. Decisions and edits wait until that has finished.",
+    "kind": {
+      "process-bills": "Reading the uploaded bills",
+      "retry-bills": "Reading the failed files again"
+    },
+    "status": {
+      "queued": "Waiting",
+      "running": "Running",
+      "succeeded": "Finished",
+      "failed": "Failed"
+    },
+    "done": {
+      "plain": "Finished.",
+      "process-bills": "Finished. Bills waiting for review: {{ pending }}.",
+      "retry-bills": "Finished. Bills waiting for review: {{ pending }}. Files that still failed: {{ failed }}."
+    }
+  },
   "overview": {
     "title": "Practice overview",
     "period": "Period",

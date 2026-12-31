@@ -33,13 +33,13 @@
           <div class="guess" role="note">
             <p>{{ t('bill.guessHint') }}</p>
             @if (canDecide() && !editing()) {
-              <button mat-stroked-button type="button" [disabled]="store.busy()" (click)="confirmRates()">{{ t('bill.confirmRates') }}</button>
+              <button mat-stroked-button type="button" [disabled]="blocked()" (click)="confirmRates()">{{ t('bill.confirmRates') }}</button>
             }
           </div>
         }
 
         @if (editing()) {
-          <app-bill-edit-form [bill]="bill" [busy]="store.busy()" [error]="store.error()" (saved)="save($event)" (cancelled)="editing.set(false)" />
+          <app-bill-edit-form [bill]="bill" [busy]="blocked()" [error]="store.error()" (saved)="save($event)" (cancelled)="editing.set(false)" />
         } @else {
           <dl class="facts">
             <dt>{{ t('bills.party') }}</dt>
@@ -144,6 +144,9 @@
         }
 
         @if (canDecide() && !editing()) {
+          @if (jobs.running()) {
+            <p class="muted" role="status">{{ t('jobs.pausedNote') }}</p>
+          }
           <div class="decision">
             @if (rejecting()) {
               <mat-form-field class="reason" subscriptSizing="dynamic">
@@ -151,11 +154,11 @@
                 <input matInput [formControl]="reason" maxlength="500" />
               </mat-form-field>
               <button mat-button type="button" (click)="rejecting.set(false)">{{ t('bill.cancel') }}</button>
-              <button mat-flat-button type="button" class="danger" [disabled]="store.busy()" (click)="reject()">{{ t('bill.reject') }}</button>
+              <button mat-flat-button type="button" class="danger" [disabled]="blocked()" (click)="reject()">{{ t('bill.reject') }}</button>
             } @else {
-              <button mat-button type="button" class="edit-button" [disabled]="store.busy()" (click)="editing.set(true)">{{ t('bill.edit.open') }}</button>
-              <button mat-stroked-button type="button" [disabled]="store.busy()" (click)="rejecting.set(true)">{{ t('bill.reject') }}</button>
-              <button mat-flat-button type="button" [disabled]="store.busy()" (click)="approve()">{{ t('bill.approve') }}</button>
+              <button mat-button type="button" class="edit-button" [disabled]="blocked()" (click)="editing.set(true)">{{ t('bill.edit.open') }}</button>
+              <button mat-stroked-button type="button" [disabled]="blocked()" (click)="rejecting.set(true)">{{ t('bill.reject') }}</button>
+              <button mat-flat-button type="button" [disabled]="blocked()" (click)="approve()">{{ t('bill.approve') }}</button>
             }
           </div>
         }

@@ -13,6 +13,14 @@
     </form>
   </header>
 
+  @if (session.canOperate()) {
+    <div class="actions">
+      <button mat-flat-button type="button" [disabled]="jobs.running()" (click)="startJob('process')">{{ t('jobs.process') }}</button>
+      <button mat-stroked-button type="button" [disabled]="jobs.running()" (click)="startJob('retry')">{{ t('jobs.retry') }}</button>
+    </div>
+  }
+  <app-job-panel />
+
   @if (store.summary().length > 0) {
     <p class="muted legend">{{ t('bills.legend') }}</p>
     <ul class="clients">

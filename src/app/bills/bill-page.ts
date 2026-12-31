@@ -9,6 +9,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 
 import type { BillEditIn, BillOut, Role } from '../api/types';
 import { SessionStore } from '../core/session-store';
+import { JobStore } from '../jobs/job-store';
 import { RupeesPipe, ShortDatePipe } from '../shared/format';
 import { BillEditForm } from './bill-edit-form';
 import { BillStore } from './bill-store';
@@ -39,6 +40,7 @@ export class BillPage {
   protected readonly store = inject(BillStore);
   private readonly session = inject(SessionStore);
   private readonly router = inject(Router);
+  protected readonly jobs = inject(JobStore);
 
   /** From the address: `/bills/<hash>?period=11-2026`. */
   readonly hash = input.required<string>();
@@ -46,6 +48,8 @@ export class BillPage {
 
   protected readonly rejecting = signal(false);
   protected readonly editing = signal(false);
+  /** Nothing is saved while a change is on its way, or while bills are being read (the API refuses writes then). */
+  protected readonly blocked = computed(() => this.store.busy() || this.jobs.running());
   protected readonly reason = new FormControl('', { nonNullable: true });
 
   /** Deciding and editing are for operators and admins, and only for a bill that has not been decided. */

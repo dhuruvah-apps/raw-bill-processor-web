@@ -16,6 +16,8 @@ interface BillsState {
   status: StatusFilter;
   clientCode: string | null;
   offset: number;
+  /** Raised to load the list and the counts again, as when bills have just been read. */
+  refreshes: number;
   page: BillPage | null;
   summary: ClientBillCounts[];
   loading: boolean;
@@ -27,6 +29,12 @@ interface ListQuery {
   status: StatusFilter;
   clientCode: string | null;
   offset: number;
+  refreshes: number;
+}
+
+interface SummaryQuery {
+  period: string | null;
+  refreshes: number;
 }
 
 /** Only the values that are set: the API takes a missing parameter as "use the default". */
@@ -42,9 +50,26 @@ function params(values: Record<string, string | number | null>): Record<string, 
 
 /** The bills of a period, filtered and paged, and how many each client has waiting, approved and rejected. */
 export const BillsStore = signalStore(
-  withState<BillsState>({ period: null, status: 'PENDING', clientCode: null, offset: 0, page: null, summary: [], loading: false, error: null }),
+  withState<BillsState>({
+    period: null,
+    status: 'PENDING',
+    clientCode: null,
+    offset: 0,
+    refreshes: 0,
+    page: null,
+    summary: [],
+    loading: false,
+    error: null,
+  }),
   withComputed((store) => ({
-    query: computed<ListQuery>(() => ({ period: store.period(), status: store.status(), clientCode: store.clientCode(), offset: store.offset() })),
+    query: computed<ListQuery>(() => ({
+      period: store.period(),
+      status: store.status(),
+      clientCode: store.clientCode(),
+      offset: store.offset(),
+      refreshes: store.refreshes(),
+    })),
+    summaryQuery: computed<SummaryQuery>(() => ({ period: store.period(), refreshes: store.refreshes() })),
     total: computed(() => store.page()?.total ?? 0),
     from: computed(() => ((store.page()?.total ?? 0) === 0 ? 0 : store.offset() + 1)),
     to: computed(() => Math.min(store.offset() + PAGE_SIZE, store.page()?.total ?? 0)),
@@ -82,9 +107,9 @@ export const BillsStore = signalStore(
       ),
     ),
 
-    loadSummary: rxMethod<string | null>(
+    loadSummary: rxMethod<SummaryQuery>(
       pipe(
-        switchMap((period) =>
+        switchMap(({ period }) =>
           http.get<ClientBillCounts[]>(`${API}/bills/summary`, { params: params({ period }) }).pipe(
             tap((summary) => {
               patchState(store, { summary });
@@ -110,11 +135,15 @@ export const BillsStore = signalStore(
     previousPage: (): void => {
       patchState(store, { offset: Math.max(0, store.offset() - PAGE_SIZE) });
     },
+    /** Load the list and the counts again (new bills may have been read). */
+    refresh: (): void => {
+      patchState(store, { refreshes: store.refreshes() + 1 });
+    },
   })),
   withHooks({
     onInit(store) {
       store.loadList(store.query);
-      store.loadSummary(store.period);
+      store.loadSummary(store.summaryQuery);
     },
   }),
 );

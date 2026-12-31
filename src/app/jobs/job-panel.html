@@ -1,0 +1,44 @@
+@if (jobs.starting() || jobs.job() !== null || jobs.error() !== null) {
+  <section class="job" *transloco="let t" aria-live="polite">
+    @if (jobs.job(); as job) {
+      <header>
+        <strong>{{ t('jobs.kind.' + job.kind) }}</strong>
+        <span class="chip" [class.failed]="job.status === 'failed'">{{ t('jobs.status.' + job.status) }}</span>
+      </header>
+    } @else if (jobs.starting()) {
+      <header>
+        <strong>{{ t('jobs.starting') }}</strong>
+      </header>
+    }
+
+    @if (jobs.starting() || (jobs.job() !== null && !finished())) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    @if (recent().length > 0) {
+      <ul class="log">
+        @for (line of recent(); track $index) {
+          <li>{{ line }}</li>
+        }
+      </ul>
+    }
+
+    @if (summary(); as done) {
+      <p>{{ t(done.key, done.params) }}</p>
+    }
+    @if (jobs.job(); as job) {
+      @if (job.status === 'failed') {
+        <p class="error" role="alert">{{ job.error || t('jobs.failedPlain') }}</p>
+      }
+    }
+    @if (jobs.error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    @if (finished() || jobs.error() !== null) {
+      <div class="actions">
+        <button mat-button type="button" (click)="jobs.dismiss()">{{ t('jobs.dismiss') }}</button>
+      </div>
+    }
+  </section>
+}

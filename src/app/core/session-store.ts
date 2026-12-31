@@ -20,6 +20,8 @@ export const SessionStore = signalStore(
   withState<SessionState>({ user: null, token: null }),
   withComputed(({ user }) => ({
     signedIn: computed(() => user() !== null),
+    /** Operators and admins may change things; viewers only read. */
+    canOperate: computed(() => user()?.role === 'operator' || user()?.role === 'admin'),
   })),
   withMethods((store, http = inject(HttpClient)) => {
     let refreshing: Promise<boolean> | null = null;
