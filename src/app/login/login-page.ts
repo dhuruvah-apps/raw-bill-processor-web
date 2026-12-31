@@ -92,9 +92,10 @@ export class LoginPage {
     this.step.set('password');
   }
 
+  /** The provider sign-in starts at an address of the API, the only place this page may send the browser to. */
   signInThroughProvider(): void {
     const address = this.oidc().login_url;
-    if (address) {
+    if (address?.startsWith(`${API}/`)) {
       window.location.assign(address);
     }
   }

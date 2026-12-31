@@ -4,7 +4,7 @@
   "scripts": {
     "start": "rspack serve",
     "build": "rspack build",
-    "lint": "oxlint --deny-warnings && eslint src --max-warnings 0",
+    "lint": "oxlint --deny-warnings && eslint src --max-warnings 0 && node scripts/check-texts.js",
     "api:types": "openapi-typescript openapi.json -o src/app/api/schema.d.ts",
     "test": "ng test --watch=false"
   },

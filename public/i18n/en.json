@@ -102,6 +102,7 @@
     "sourceAlt": "The file this bill was read from",
     "sourceMissing": "The original file could not be shown.",
     "download": "Download the original",
+    "downloadNote": "This file came from outside the practice. Open it with care: spreadsheets can hold formulas or macros.",
     "field": {
       "counterparty_gstin": "Party GSTIN",
       "counterparty_name": "Party name",
@@ -117,7 +118,8 @@
       "sgst": "SGST",
       "igst": "IGST",
       "cess": "Cess",
-      "grand_total": "Total"
+      "grand_total": "Total",
+      "supply_direction": "Sale or purchase"
     },
     "item": {
       "item_description": "Description",
@@ -156,6 +158,12 @@
     "showFile": "Show the file",
     "hideFile": "Hide the file",
     "discard": "Discard",
+    "release": {
+      "open": "Fix and release",
+      "confirm": "Release to review",
+      "hint": "The bill is checked again as a new bill would be. If something is still wrong, nothing changes and what is wrong is listed here.",
+      "done": "The bill was released to the review queue."
+    },
     "heldMissing": "This held bill could not be found. It may already have been handled.",
     "close": "Close",
     "move": {
