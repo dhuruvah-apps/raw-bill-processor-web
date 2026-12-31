@@ -83,6 +83,46 @@ describe('ExceptionsStore', () => {
     expect(store.held()).toHaveLength(0);
   });
 
+  it('releases a corrected bill to review and returns its new hash', async () => {
+    loadLists();
+
+    const released = store.release(heldBillOut(), { changes: { invoice_no: 'INV-5', supply_direction: 'PURCHASE' }, confirm_guess: false });
+    const request = ctrl.expectOne(`${API}/exceptions/bills/C100/h1/release`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ changes: { invoice_no: 'INV-5', supply_direction: 'PURCHASE' }, confirm_guess: false });
+    request.flush({ record_hash: 'h2' });
+
+    expect((await released)?.record_hash).toBe('h2');
+    expect(refreshCounts).toHaveBeenCalledTimes(1);
+    TestBed.tick();
+    lists().flush([]);
+    files().flush([failed]);
+  });
+
+  it('keeps the bill held and lists what is still wrong when the API will not release it', async () => {
+    loadLists();
+
+    const released = store.release(heldBillOut(), { changes: {}, confirm_guess: false });
+    ctrl.expectOne(`${API}/exceptions/bills/C100/h1/release`).flush(
+      { detail: { message: 'The bill still cannot be released', reasons: ['The invoice number is missing', 'The GSTIN is not valid'] } },
+      { status: 422, statusText: 'Unprocessable' },
+    );
+
+    expect(await released).toBeUndefined();
+    expect(store.error()).toBe('The bill still cannot be released');
+    expect(store.reasons()).toEqual(['The invoice number is missing', 'The GSTIN is not valid']);
+    expect(store.held()).toHaveLength(1);
+    expect(refreshCounts).not.toHaveBeenCalled();
+
+    const again = store.discard(heldBillOut(), 'Duplicate');
+    expect(store.reasons()).toEqual([]); // the next attempt starts clean
+    ctrl.expectOne(`${API}/exceptions/bills/C100/h1/discard`).flush(null, { status: 204, statusText: 'No Content' });
+    await again;
+    TestBed.tick();
+    lists().flush([]);
+    files().flush([failed]);
+  });
+
   it('discards a held bill with its reason', async () => {
     loadLists();
 

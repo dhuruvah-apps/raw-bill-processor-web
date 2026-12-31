@@ -1,4 +1,16 @@
 <form class="edit" *transloco="let t" [formGroup]="form()" (ngSubmit)="save()">
+  @if (releasing()) {
+    <div class="fields">
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ t('bill.field.supply_direction') }}</mat-label>
+        <mat-select formControlName="direction">
+          <mat-option value="">{{ t('bill.edit.unknown') }}</mat-option>
+          <mat-option value="SALES">{{ t('bills.direction.SALES') }}</mat-option>
+          <mat-option value="PURCHASE">{{ t('bills.direction.PURCHASE') }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  }
   <div class="fields" formGroupName="values">
     @for (field of textFields(); track field) {
       <mat-form-field subscriptSizing="dynamic">
@@ -62,6 +74,9 @@
     <button mat-button type="button" (click)="addItem()">{{ t('bill.edit.addItem') }}</button>
   </div>
   <p class="muted">{{ t('bill.edit.hint') }}</p>
+  @if (releasing()) {
+    <p class="muted">{{ t('exceptions.release.hint') }}</p>
+  }
 
   @if (bill().needs_confirmation) {
     <mat-checkbox formControlName="confirm">{{ t('bill.confirmRates') }}</mat-checkbox>
@@ -70,12 +85,19 @@
   @if (error(); as message) {
     <p class="error" role="alert">{{ message }}</p>
   }
+  @if (reasons().length > 0) {
+    <ul class="error reasons">
+      @for (reason of reasons(); track $index) {
+        <li>{{ reason }}</li>
+      }
+    </ul>
+  }
   @if (nothingChanged()) {
     <p class="muted" role="status">{{ t('bill.edit.nothing') }}</p>
   }
 
   <div class="actions">
     <button mat-button type="button" (click)="cancelled.emit()">{{ t('bill.cancel') }}</button>
-    <button mat-flat-button type="submit" [disabled]="busy()">{{ t('bill.edit.save') }}</button>
+    <button mat-flat-button type="submit" [disabled]="busy()">{{ releasing() ? t('exceptions.release.confirm') : t('bill.edit.save') }}</button>
   </div>
 </form>

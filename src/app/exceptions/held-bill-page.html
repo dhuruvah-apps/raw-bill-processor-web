@@ -11,7 +11,9 @@
     <mat-progress-bar mode="indeterminate" />
   }
   @if (store.error(); as message) {
-    <p class="error" role="alert">{{ message }}</p>
+    @if (!editing()) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
   }
 
   @if (held(); as bill) {
@@ -26,16 +28,29 @@
           </ul>
         </div>
 
-        <app-bill-facts [bill]="bill" />
+        @if (editing()) {
+          <app-bill-edit-form
+            mode="release"
+            [bill]="bill"
+            [busy]="blocked()"
+            [error]="store.error()"
+            [reasons]="store.reasons()"
+            (saved)="release(bill, $event)"
+            (cancelled)="editing.set(false)"
+          />
+        } @else {
+          <app-bill-facts [bill]="bill" />
 
-        @if (session.canOperate()) {
-          @if (jobs.running()) {
-            <p class="muted" role="status">{{ t('jobs.pausedNote') }}</p>
+          @if (session.canOperate()) {
+            @if (jobs.running()) {
+              <p class="muted" role="status">{{ t('jobs.pausedNote') }}</p>
+            }
+            <div class="decision">
+              <button mat-stroked-button type="button" class="danger" [disabled]="blocked()" (click)="discard(bill)">{{ t('exceptions.discard') }}</button>
+              <button mat-stroked-button type="button" [disabled]="blocked()" (click)="move(bill)">{{ t('exceptions.move.open') }}</button>
+              <button mat-flat-button type="button" [disabled]="blocked()" (click)="editing.set(true)">{{ t('exceptions.release.open') }}</button>
+            </div>
           }
-          <div class="decision">
-            <button mat-stroked-button type="button" [disabled]="blocked()" (click)="move(bill)">{{ t('exceptions.move.open') }}</button>
-            <button mat-stroked-button type="button" class="danger" [disabled]="blocked()" (click)="discard(bill)">{{ t('exceptions.discard') }}</button>
-          </div>
         }
       </div>
 

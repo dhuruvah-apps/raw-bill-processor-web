@@ -4,8 +4,8 @@ import { patchState, signalStore, withComputed, withHooks, withMethods, withStat
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { EMPTY, catchError, firstValueFrom, forkJoin, pipe, switchMap, tap } from 'rxjs';
 
-import { API, type FailedFileOut, type HeldBillOut, type MoveOut, type MoveTarget } from '../api/types';
-import { describe } from '../core/errors';
+import { API, type FailedFileOut, type HeldBillOut, type MoveOut, type MoveTarget, type ReleaseIn, type ReleaseOut } from '../api/types';
+import { describe, reasonsOf } from '../core/errors';
 import { queryParams } from '../shared/http-helpers';
 import { ExceptionCountsStore } from './exception-counts-store';
 
@@ -16,9 +16,11 @@ interface ExceptionsState {
   files: FailedFileOut[];
   targets: MoveTarget[];
   loading: boolean;
-  /** A move or a discard is being sent. */
+  /** A move, a release or a discard is being sent. */
   busy: boolean;
   error: string | null;
+  /** What is still wrong with a bill the API would not release, one reason to a line. */
+  reasons: string[];
   /** Raised to load the lists again after a change. */
   refreshes: number;
 }
@@ -30,7 +32,17 @@ interface ExceptionsQuery {
 
 /** The bills held back at intake and the files that could not be read, for a period, and what is done about them. */
 export const ExceptionsStore = signalStore(
-  withState<ExceptionsState>({ period: null, held: [], files: [], targets: [], loading: false, busy: false, error: null, refreshes: 0 }),
+  withState<ExceptionsState>({
+    period: null,
+    held: [],
+    files: [],
+    targets: [],
+    loading: false,
+    busy: false,
+    error: null,
+    reasons: [],
+    refreshes: 0,
+  }),
   withComputed((store) => ({
     query: computed<ExceptionsQuery>(() => ({ period: store.period(), refreshes: store.refreshes() })),
   })),
@@ -39,14 +51,14 @@ export const ExceptionsStore = signalStore(
 
     /** Send a change. On success the lists and the menu counts load again. `undefined` when it was refused (the reason is in `error`). */
     const act = async <T>(request: () => Promise<T>): Promise<T | undefined> => {
-      patchState(store, { busy: true, error: null });
+      patchState(store, { busy: true, error: null, reasons: [] });
       try {
         const result = await request();
         patchState(store, { busy: false, refreshes: store.refreshes() + 1 });
         void counts.refresh();
         return result;
       } catch (error) {
-        patchState(store, { busy: false, error: describe(error) });
+        patchState(store, { busy: false, error: describe(error), reasons: reasonsOf(error) });
         return undefined;
       }
     };
@@ -88,6 +100,14 @@ export const ExceptionsStore = signalStore(
         } catch (error) {
           patchState(store, { error: describe(error) });
         }
+      },
+
+      /**
+       * Correct a held bill and release it to review. The API checks it as it would a fresh bill: when it still fails, nothing
+       * changes, `error` says so and `reasons` lists what is still wrong. The result has the released bill's new hash.
+       */
+      async release(held: HeldBillOut, edit: ReleaseIn): Promise<ReleaseOut | undefined> {
+        return act(async () => firstValueFrom(http.post<ReleaseOut>(billUrl(held, 'release'), edit, periodParams())));
       },
 
       /** Move a bill dropped into the wrong client's folder. The result says whether it now waits for review or is held there too. */

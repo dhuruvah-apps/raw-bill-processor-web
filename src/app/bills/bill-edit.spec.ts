@@ -1,4 +1,4 @@
-import { billOut } from '../core/testing';
+import { billOut, heldBillOut } from '../core/testing';
 import { editOf, itemValuesOf, valuesOf, type ItemValues } from './bill-edit';
 
 const item = { item_description: 'Rice', hsn_sac: '1006', quantity: 10, unit: 'KG', rate: 50, taxable_value: 500, tax_rate: 5, cgst: 0, sgst: 0, igst: 25, cess: 0 };
@@ -7,6 +7,27 @@ const bill = billOut({ items: [item] });
 function blank(): ItemValues {
   return { item_description: '', hsn_sac: '', quantity: '', unit: '', rate: '', taxable_value: '', tax_rate: '' };
 }
+
+describe('editOf for a held bill', () => {
+  const held = heldBillOut({ supply_direction: '' });
+
+  it('works with a bill that has no credit or debit note details, and sends nothing for no change', () => {
+    expect(editOf(held, valuesOf(held), itemValuesOf(held), false)).toBeNull();
+    expect(editOf(held, valuesOf(held), itemValuesOf(held), false, '')).toBeNull();
+  });
+
+  it('sends the direction the person chose, and only a real choice', () => {
+    expect(editOf(held, valuesOf(held), itemValuesOf(held), false, 'SALES')).toEqual({ changes: { supply_direction: 'SALES' }, confirm_guess: false });
+    expect(editOf(heldBillOut({ supply_direction: 'PURCHASE' }), valuesOf(held), itemValuesOf(held), false, 'PURCHASE')).toBeNull();
+    expect(editOf(held, valuesOf(held), itemValuesOf(held), false, 'BOTH')).toBeNull();
+  });
+
+  it('sends the corrected invoice number with the direction', () => {
+    const edit = editOf(held, { ...valuesOf(held), invoice_no: ' INV-5 ' }, itemValuesOf(held), false, 'PURCHASE');
+
+    expect(edit?.changes).toEqual({ invoice_no: 'INV-5', supply_direction: 'PURCHASE' });
+  });
+});
 
 describe('editOf', () => {
   it('sends nothing when nothing was changed, however the amounts are written', () => {

@@ -42,6 +42,16 @@ export function jobIdOf(error: unknown): string | null {
   return textFieldOf(error, 'job_id');
 }
 
+/** The list of what is still wrong that the API puts in the 422 for a bill that cannot be released yet. */
+export function reasonsOf(error: unknown): string[] {
+  if (!(error instanceof HttpErrorResponse)) {
+    return [];
+  }
+  const detail = detailOf(error);
+  const reasons: unknown = typeof detail === 'object' && detail !== null ? Reflect.get(detail, 'reasons') : undefined;
+  return Array.isArray(reasons) ? reasons.filter((reason): reason is string => typeof reason === 'string') : [];
+}
+
 function textFieldOf(error: unknown, field: string): string | null {
   if (!(error instanceof HttpErrorResponse)) {
     return null;

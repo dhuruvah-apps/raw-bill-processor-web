@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -7,9 +7,10 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
-import { API, type HeldBillOut } from '../api/types';
+import { API, type HeldBillOut, type ReleaseIn } from '../api/types';
 import { SessionStore } from '../core/session-store';
 import { JobStore } from '../jobs/job-store';
+import { BillEditForm } from '../bills/bill-edit-form';
 import { BillFacts } from '../shared/bill-facts';
 import { queryParams } from '../shared/http-helpers';
 import { ReasonDialog, type ReasonDialogData } from '../shared/reason-dialog';
@@ -19,7 +20,7 @@ import { MoveDialog, type MoveDialogData } from './move-dialog';
 
 @Component({
   selector: 'app-held-bill-page',
-  imports: [RouterLink, TranslocoDirective, MatButtonModule, MatProgressBarModule, BillFacts, SourceViewer],
+  imports: [RouterLink, TranslocoDirective, MatButtonModule, MatProgressBarModule, BillEditForm, BillFacts, SourceViewer],
   providers: [ExceptionsStore],
   templateUrl: './held-bill-page.html',
   styleUrl: './held-bill-page.scss',
@@ -41,6 +42,8 @@ export class HeldBillPage {
   protected readonly held = computed(() =>
     this.store.held().find((item) => item.client_code === this.clientCode() && item.record_hash === this.hash()),
   );
+  /** The bill is being corrected, to be released to review. */
+  protected readonly editing = signal(false);
   /** Why it was held back, one reason to a line. */
   protected readonly reasons = computed(() => (this.held()?.reason_text ?? '').split('; ').filter((reason) => reason !== ''));
   /** Nothing is sent while a change is on its way, or while bills are being read (the API refuses writes then). */
@@ -55,6 +58,15 @@ export class HeldBillPage {
     effect(() => {
       this.store.setPeriod(this.period() ?? null);
     });
+  }
+
+  /** Correct and release the bill. It goes to review, so the page moves to it. A bill the API still refuses stays here, with the reasons. */
+  protected async release(held: HeldBillOut, edit: ReleaseIn): Promise<void> {
+    const released = await this.store.release(held, edit);
+    if (released !== undefined) {
+      this.tell(this.transloco.translate('exceptions.release.done'));
+      await this.router.navigate(['/bills', released.record_hash], { queryParams: this.listQuery() });
+    }
   }
 
   protected async move(held: HeldBillOut): Promise<void> {

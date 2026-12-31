@@ -1,7 +1,15 @@
-import type { BillEditIn, BillOut } from '../api/types';
+import type { ReleaseIn } from '../api/types';
+import type { BillFactsData } from '../shared/bill-facts';
 
-export type Changes = NonNullable<BillEditIn['changes']>;
-export type ItemIn = NonNullable<BillEditIn['items']>[number];
+/** A bill the edit form can correct: a pending bill, or one held back at intake. */
+export interface EditableBill extends BillFactsData {
+  invoice_no: string;
+  needs_confirmation?: boolean;
+}
+
+/** What may be corrected: the same details for a pending bill and a held one (a held bill may also be given its direction). */
+export type Changes = NonNullable<ReleaseIn['changes']>;
+export type ItemIn = NonNullable<ReleaseIn['items']>[number];
 
 export const TEXT_FIELDS = [
   'counterparty_gstin',
@@ -13,10 +21,10 @@ export const TEXT_FIELDS = [
   'original_invoice_no',
   'original_invoice_date',
   'against_b2cl',
-] as const satisfies readonly (keyof Changes & keyof BillOut)[];
+] as const satisfies readonly (keyof Changes & keyof EditableBill)[];
 
 export const AMOUNT_FIELDS = ['taxable_value', 'cgst', 'sgst', 'igst', 'cess', 'grand_total'] as const satisfies readonly (keyof Changes &
-  keyof BillOut)[];
+  keyof EditableBill)[];
 
 export type TextField = (typeof TEXT_FIELDS)[number];
 export type AmountField = (typeof AMOUNT_FIELDS)[number];
@@ -31,7 +39,7 @@ export type ItemValues = Record<ItemField, string>;
 const NUMBER_TOLERANCE = 0.005;
 const NUMERIC_ITEM_FIELDS: readonly ItemField[] = ['quantity', 'rate', 'taxable_value', 'tax_rate'];
 
-export function valuesOf(bill: BillOut): BillValues {
+export function valuesOf(bill: EditableBill): BillValues {
   return {
     counterparty_gstin: bill.counterparty_gstin,
     counterparty_name: bill.counterparty_name,
@@ -39,9 +47,9 @@ export function valuesOf(bill: BillOut): BillValues {
     invoice_date: bill.invoice_date,
     pos_state_code: bill.pos_state_code,
     hsn_sac: bill.hsn_sac,
-    original_invoice_no: bill.original_invoice_no,
-    original_invoice_date: bill.original_invoice_date,
-    against_b2cl: bill.against_b2cl,
+    original_invoice_no: bill.original_invoice_no ?? '',
+    original_invoice_date: bill.original_invoice_date ?? '',
+    against_b2cl: bill.against_b2cl ?? '',
     taxable_value: bill.taxable_value.toFixed(2),
     cgst: bill.cgst.toFixed(2),
     sgst: bill.sgst.toFixed(2),
@@ -61,7 +69,7 @@ export const NO_ITEM: ItemValues = {
   tax_rate: '',
 };
 
-export function itemValuesOf(bill: BillOut): ItemValues[] {
+export function itemValuesOf(bill: EditableBill): ItemValues[] {
   return bill.items.map((item) => ({
     item_description: item.item_description,
     hsn_sac: item.hsn_sac,
@@ -89,11 +97,11 @@ function sameAmount(old: number, typed: string): boolean {
   return number !== null && Math.abs(old - number) < NUMBER_TOLERANCE;
 }
 
-function oldItemValue(item: BillOut['items'][number], field: ItemField): string | number {
+function oldItemValue(item: EditableBill['items'][number], field: ItemField): string | number {
   return item[field];
 }
 
-function itemsDiffer(bill: BillOut, items: readonly ItemValues[]): boolean {
+function itemsDiffer(bill: EditableBill, items: readonly ItemValues[]): boolean {
   if (bill.items.length !== items.length) {
     return true;
   }
@@ -111,12 +119,19 @@ function isBlank(item: ItemValues): boolean {
 
 /**
  * The edit to send: only what the person changed (the API leaves the rest alone), the whole list of items when they
- * changed, and the confirmation of guessed rates. `null` when there is nothing to send.
+ * changed, and the confirmation of guessed rates. A held bill may also be given its direction (sale or purchase), which
+ * a pending bill cannot be. `null` when there is nothing to send.
  */
-export function editOf(bill: BillOut, values: BillValues, typedItems: readonly ItemValues[], confirmGuess: boolean): BillEditIn | null {
+export function editOf(
+  bill: EditableBill,
+  values: BillValues,
+  typedItems: readonly ItemValues[],
+  confirmGuess: boolean,
+  direction?: string,
+): ReleaseIn | null {
   const changes: Changes = {};
   for (const field of TEXT_FIELDS) {
-    if (values[field].trim() !== bill[field]) {
+    if (values[field].trim() !== (bill[field] ?? '')) {
       changes[field] = values[field].trim();
     }
   }
@@ -125,9 +140,12 @@ export function editOf(bill: BillOut, values: BillValues, typedItems: readonly I
       changes[field] = values[field].trim();
     }
   }
+  if ((direction === 'SALES' || direction === 'PURCHASE') && direction !== bill.supply_direction) {
+    changes.supply_direction = direction;
+  }
 
   const items = typedItems.filter((item) => !isBlank(item));
-  const edit: BillEditIn = { changes, confirm_guess: confirmGuess };
+  const edit: ReleaseIn = { changes, confirm_guess: confirmGuess };
   if (itemsDiffer(bill, items)) {
     edit.items = items.map((item) => ({
       item_description: item.item_description.trim(),
