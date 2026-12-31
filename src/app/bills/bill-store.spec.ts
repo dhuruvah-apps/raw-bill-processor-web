@@ -92,6 +92,32 @@ describe('BillStore', () => {
     expect(store.bill()?.needs_confirmation).toBe(false);
   });
 
+  it('saves a correction and returns the bill with its new hash', async () => {
+    await open();
+
+    const saved = store.edit({ changes: { invoice_no: 'INV-2' }, confirm_guess: false });
+    const request = ctrl.expectOne(`${API}/bills/h1?period=11-2026`);
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({ changes: { invoice_no: 'INV-2' }, confirm_guess: false });
+    request.flush(billOut({ record_hash: 'h2', invoice_no: 'INV-2' }));
+
+    expect((await saved)?.record_hash).toBe('h2');
+    expect(store.bill()?.invoice_no).toBe('INV-2');
+  });
+
+  it('keeps the bill and says why a correction was refused', async () => {
+    await open();
+
+    const refused = store.edit({ changes: { igst: '5' }, confirm_guess: false });
+    ctrl
+      .expectOne(`${API}/bills/h1?period=11-2026`)
+      .flush({ detail: 'The total 1180.00 does not equal the taxable value plus taxes (1005.00).' }, { status: 422, statusText: 'Unprocessable' });
+
+    expect(await refused).toBeNull();
+    expect(store.error()).toBe('The total 1180.00 does not equal the taxable value plus taxes (1005.00).');
+    expect(store.bill()?.igst).toBe(180);
+  });
+
   it('finds another bill that is waiting, never the one being looked at', async () => {
     await open();
 

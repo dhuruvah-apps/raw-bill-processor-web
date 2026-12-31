@@ -14,7 +14,9 @@
     <mat-progress-bar mode="indeterminate" />
   }
   @if (store.error(); as message) {
-    <p class="error" role="alert">{{ message }}</p>
+    @if (!editing()) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
   }
 
   @if (store.bill(); as bill) {
@@ -30,93 +32,97 @@
         @if (bill.needs_confirmation) {
           <div class="guess" role="note">
             <p>{{ t('bill.guessHint') }}</p>
-            @if (canDecide()) {
+            @if (canDecide() && !editing()) {
               <button mat-stroked-button type="button" [disabled]="store.busy()" (click)="confirmRates()">{{ t('bill.confirmRates') }}</button>
             }
           </div>
         }
 
-        <dl class="facts">
-          <dt>{{ t('bills.party') }}</dt>
-          <dd>
-            {{ bill.counterparty_name }}
-            <span class="muted">{{ bill.counterparty_gstin }}</span>
-          </dd>
-          <dt>{{ t('bill.date') }}</dt>
-          <dd>{{ bill.invoice_date | shortDate }}</dd>
-          <dt>{{ t('bills.type') }}</dt>
-          <dd>{{ t('bills.direction.' + bill.supply_direction) }} · {{ bill.voucher_type }}</dd>
-          <dt>{{ t('bill.pos') }}</dt>
-          <dd>{{ bill.pos_state_code }}</dd>
-          <dt>{{ t('bill.hsn') }}</dt>
-          <dd>{{ bill.hsn_sac }}</dd>
-          @if (bill.original_invoice_no) {
-            <dt>{{ t('bill.original') }}</dt>
-            <dd>{{ bill.original_invoice_no }} · {{ bill.original_invoice_date | shortDate }}</dd>
-          }
-          @if (bill.against_b2cl) {
-            <dt>{{ t('bill.againstB2cl') }}</dt>
-            <dd>{{ bill.against_b2cl }}</dd>
-          }
-        </dl>
+        @if (editing()) {
+          <app-bill-edit-form [bill]="bill" [busy]="store.busy()" [error]="store.error()" (saved)="save($event)" (cancelled)="editing.set(false)" />
+        } @else {
+          <dl class="facts">
+            <dt>{{ t('bills.party') }}</dt>
+            <dd>
+              {{ bill.counterparty_name }}
+              <span class="muted">{{ bill.counterparty_gstin }}</span>
+            </dd>
+            <dt>{{ t('bill.date') }}</dt>
+            <dd>{{ bill.invoice_date | shortDate }}</dd>
+            <dt>{{ t('bills.type') }}</dt>
+            <dd>{{ t('bills.direction.' + bill.supply_direction) }} · {{ bill.voucher_type }}</dd>
+            <dt>{{ t('bill.pos') }}</dt>
+            <dd>{{ bill.pos_state_code }}</dd>
+            <dt>{{ t('bill.hsn') }}</dt>
+            <dd>{{ bill.hsn_sac }}</dd>
+            @if (bill.original_invoice_no) {
+              <dt>{{ t('bill.original') }}</dt>
+              <dd>{{ bill.original_invoice_no }} · {{ bill.original_invoice_date | shortDate }}</dd>
+            }
+            @if (bill.against_b2cl) {
+              <dt>{{ t('bill.againstB2cl') }}</dt>
+              <dd>{{ bill.against_b2cl }}</dd>
+            }
+          </dl>
 
-        <table class="amounts">
-          <tbody>
-            <tr>
-              <th>{{ t('bills.taxable') }}</th>
-              <td>{{ bill.taxable_value | rupees }}</td>
-            </tr>
-            <tr>
-              <th>CGST</th>
-              <td>{{ bill.cgst | rupees }}</td>
-            </tr>
-            <tr>
-              <th>SGST</th>
-              <td>{{ bill.sgst | rupees }}</td>
-            </tr>
-            <tr>
-              <th>IGST</th>
-              <td>{{ bill.igst | rupees }}</td>
-            </tr>
-            <tr>
-              <th>{{ t('bill.cess') }}</th>
-              <td>{{ bill.cess | rupees }}</td>
-            </tr>
-            <tr class="total">
-              <th>{{ t('bills.total') }}</th>
-              <td>{{ bill.grand_total | rupees }}</td>
-            </tr>
-          </tbody>
-        </table>
+          <table class="amounts">
+            <tbody>
+              <tr>
+                <th>{{ t('bills.taxable') }}</th>
+                <td>{{ bill.taxable_value | rupees }}</td>
+              </tr>
+              <tr>
+                <th>CGST</th>
+                <td>{{ bill.cgst | rupees }}</td>
+              </tr>
+              <tr>
+                <th>SGST</th>
+                <td>{{ bill.sgst | rupees }}</td>
+              </tr>
+              <tr>
+                <th>IGST</th>
+                <td>{{ bill.igst | rupees }}</td>
+              </tr>
+              <tr>
+                <th>{{ t('bill.cess') }}</th>
+                <td>{{ bill.cess | rupees }}</td>
+              </tr>
+              <tr class="total">
+                <th>{{ t('bills.total') }}</th>
+                <td>{{ bill.grand_total | rupees }}</td>
+              </tr>
+            </tbody>
+          </table>
 
-        @if (bill.items.length > 0) {
-          <h2>{{ t('bill.items') }}</h2>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>{{ t('bill.description') }}</th>
-                  <th>{{ t('bill.hsn') }}</th>
-                  <th class="num">{{ t('bill.quantity') }}</th>
-                  <th class="num">{{ t('bill.rate') }}</th>
-                  <th class="num">{{ t('bills.taxable') }}</th>
-                  <th class="num">{{ t('bill.taxRate') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (item of bill.items; track $index) {
+          @if (bill.items.length > 0) {
+            <h2>{{ t('bill.items') }}</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
                   <tr>
-                    <td>{{ item.item_description }}</td>
-                    <td>{{ item.hsn_sac }}</td>
-                    <td class="num">{{ item.quantity }} {{ item.unit }}</td>
-                    <td class="num">{{ item.rate | rupees }}</td>
-                    <td class="num">{{ item.taxable_value | rupees }}</td>
-                    <td class="num">{{ item.tax_rate }}%</td>
+                    <th>{{ t('bill.description') }}</th>
+                    <th>{{ t('bill.hsn') }}</th>
+                    <th class="num">{{ t('bill.quantity') }}</th>
+                    <th class="num">{{ t('bill.rate') }}</th>
+                    <th class="num">{{ t('bills.taxable') }}</th>
+                    <th class="num">{{ t('bill.taxRate') }}</th>
                   </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  @for (item of bill.items; track $index) {
+                    <tr>
+                      <td>{{ item.item_description }}</td>
+                      <td>{{ item.hsn_sac }}</td>
+                      <td class="num">{{ item.quantity }} {{ item.unit }}</td>
+                      <td class="num">{{ item.rate | rupees }}</td>
+                      <td class="num">{{ item.taxable_value | rupees }}</td>
+                      <td class="num">{{ item.tax_rate }}%</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
         }
 
         @if (bill.review_notes.length > 0) {
@@ -137,7 +143,7 @@
           </p>
         }
 
-        @if (canDecide()) {
+        @if (canDecide() && !editing()) {
           <div class="decision">
             @if (rejecting()) {
               <mat-form-field class="reason" subscriptSizing="dynamic">
@@ -147,6 +153,7 @@
               <button mat-button type="button" (click)="rejecting.set(false)">{{ t('bill.cancel') }}</button>
               <button mat-flat-button type="button" class="danger" [disabled]="store.busy()" (click)="reject()">{{ t('bill.reject') }}</button>
             } @else {
+              <button mat-button type="button" class="edit-button" [disabled]="store.busy()" (click)="editing.set(true)">{{ t('bill.edit.open') }}</button>
               <button mat-stroked-button type="button" [disabled]="store.busy()" (click)="rejecting.set(true)">{{ t('bill.reject') }}</button>
               <button mat-flat-button type="button" [disabled]="store.busy()" (click)="approve()">{{ t('bill.approve') }}</button>
             }

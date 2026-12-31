@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -7,9 +7,10 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
-import type { Role } from '../api/types';
+import type { BillEditIn, BillOut, Role } from '../api/types';
 import { SessionStore } from '../core/session-store';
 import { RupeesPipe, ShortDatePipe } from '../shared/format';
+import { BillEditForm } from './bill-edit-form';
 import { BillStore } from './bill-store';
 import { SourceViewer } from './source-viewer';
 
@@ -27,6 +28,7 @@ const ROLES: readonly Role[] = ['viewer', 'operator', 'admin'];
     MatProgressBarModule,
     RupeesPipe,
     ShortDatePipe,
+    BillEditForm,
     SourceViewer,
   ],
   providers: [BillStore],
@@ -43,9 +45,10 @@ export class BillPage {
   readonly period = input<string | undefined>(undefined);
 
   protected readonly rejecting = signal(false);
+  protected readonly editing = signal(false);
   protected readonly reason = new FormControl('', { nonNullable: true });
 
-  /** Deciding is for operators and admins, and only for a bill that has not been decided. */
+  /** Deciding and editing are for operators and admins, and only for a bill that has not been decided. */
   protected readonly canDecide = computed(() => {
     const role = this.session.user()?.role;
     const operator = role !== undefined && ROLES.indexOf(role) >= ROLES.indexOf('operator');
@@ -53,7 +56,19 @@ export class BillPage {
   });
 
   constructor() {
-    effect(() => this.store.load({ hash: this.hash(), period: this.period() ?? null }));
+    effect(() => {
+      this.store.load({ hash: this.hash(), period: this.period() ?? null });
+      untracked(() => this.editing.set(false));
+    });
+  }
+
+  /** Saving may give the bill a new hash (a new GSTIN or invoice number), so the address moves to it. */
+  protected async save(edit: BillEditIn): Promise<void> {
+    const bill = await this.store.edit(edit);
+    if (bill !== null) {
+      this.editing.set(false);
+      await this.followHash(bill);
+    }
   }
 
   protected async approve(): Promise<void> {
@@ -73,7 +88,13 @@ export class BillPage {
   /** Confirming gives the bill a new hash, so the address moves to it. */
   protected async confirmRates(): Promise<void> {
     const bill = await this.store.confirmRates();
-    if (bill !== null && bill.record_hash !== this.hash()) {
+    if (bill !== null) {
+      await this.followHash(bill);
+    }
+  }
+
+  private async followHash(bill: BillOut): Promise<void> {
+    if (bill.record_hash !== this.hash()) {
       await this.router.navigate(['/bills', bill.record_hash], { queryParamsHandling: 'preserve', replaceUrl: true });
     }
   }

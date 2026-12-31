@@ -1,0 +1,124 @@
+import type { BillEditIn, BillOut } from '../api/types';
+
+export type Changes = NonNullable<BillEditIn['changes']>;
+export type ItemIn = NonNullable<BillEditIn['items']>[number];
+
+export const TEXT_FIELDS = [
+  'counterparty_gstin',
+  'counterparty_name',
+  'invoice_no',
+  'invoice_date',
+  'pos_state_code',
+  'hsn_sac',
+  'original_invoice_no',
+  'original_invoice_date',
+  'against_b2cl',
+] as const satisfies readonly (keyof Changes & keyof BillOut)[];
+
+export const AMOUNT_FIELDS = ['taxable_value', 'cgst', 'sgst', 'igst', 'cess', 'grand_total'] as const satisfies readonly (keyof Changes &
+  keyof BillOut)[];
+
+export type TextField = (typeof TEXT_FIELDS)[number];
+export type AmountField = (typeof AMOUNT_FIELDS)[number];
+
+/** What the edit form holds: every detail as the person sees and types it. */
+export type BillValues = Record<TextField | AmountField, string>;
+
+export const ITEM_FIELDS = ['item_description', 'hsn_sac', 'quantity', 'unit', 'rate', 'taxable_value', 'tax_rate'] as const satisfies readonly (keyof ItemIn)[];
+export type ItemField = (typeof ITEM_FIELDS)[number];
+export type ItemValues = Record<ItemField, string>;
+
+const NUMBER_TOLERANCE = 0.005;
+const NUMERIC_ITEM_FIELDS: readonly ItemField[] = ['quantity', 'rate', 'taxable_value', 'tax_rate'];
+
+export function valuesOf(bill: BillOut): BillValues {
+  const values = {} as BillValues;
+  for (const field of TEXT_FIELDS) {
+    values[field] = bill[field];
+  }
+  for (const field of AMOUNT_FIELDS) {
+    values[field] = bill[field].toFixed(2);
+  }
+  return values;
+}
+
+export function itemValuesOf(bill: BillOut): ItemValues[] {
+  return bill.items.map((item) => ({
+    item_description: item.item_description,
+    hsn_sac: item.hsn_sac,
+    quantity: String(item.quantity),
+    unit: item.unit,
+    rate: String(item.rate),
+    taxable_value: item.taxable_value.toFixed(2),
+    tax_rate: String(item.tax_rate),
+  }));
+}
+
+/** A typed amount as a number; blank is zero, as the API reads it. `null` for text that is not a number. */
+function amountOf(text: string): number | null {
+  const cleaned = text.replace(/,/g, '').trim();
+  if (cleaned === '') {
+    return 0;
+  }
+  const number = Number(cleaned);
+  return Number.isFinite(number) ? number : null;
+}
+
+/** Text that is not a number counts as changed, so the API can say what is wrong with it. */
+function sameAmount(old: number, typed: string): boolean {
+  const number = amountOf(typed);
+  return number !== null && Math.abs(old - number) < NUMBER_TOLERANCE;
+}
+
+function oldItemValue(item: BillOut['items'][number], field: ItemField): string | number {
+  return item[field];
+}
+
+function itemsDiffer(bill: BillOut, items: readonly ItemValues[]): boolean {
+  if (bill.items.length !== items.length) {
+    return true;
+  }
+  return items.some((typed, index) =>
+    ITEM_FIELDS.some((field) => {
+      const old = oldItemValue(bill.items[index], field);
+      return NUMERIC_ITEM_FIELDS.includes(field) ? !sameAmount(Number(old), typed[field]) : typed[field].trim() !== old;
+    }),
+  );
+}
+
+function isBlank(item: ItemValues): boolean {
+  return ITEM_FIELDS.every((field) => item[field].trim() === '');
+}
+
+/**
+ * The edit to send: only what the person changed (the API leaves the rest alone), the whole list of items when they
+ * changed, and the confirmation of guessed rates. `null` when there is nothing to send.
+ */
+export function editOf(bill: BillOut, values: BillValues, typedItems: readonly ItemValues[], confirmGuess: boolean): BillEditIn | null {
+  const changes: Changes = {};
+  for (const field of TEXT_FIELDS) {
+    if (values[field].trim() !== bill[field]) {
+      changes[field] = values[field].trim();
+    }
+  }
+  for (const field of AMOUNT_FIELDS) {
+    if (!sameAmount(bill[field], values[field])) {
+      changes[field] = values[field].trim();
+    }
+  }
+
+  const items = typedItems.filter((item) => !isBlank(item));
+  const edit: BillEditIn = { changes, confirm_guess: confirmGuess };
+  if (itemsDiffer(bill, items)) {
+    edit.items = items.map((item) => ({
+      item_description: item.item_description.trim(),
+      hsn_sac: item.hsn_sac.trim(),
+      quantity: item.quantity.trim() || '0',
+      unit: item.unit.trim(),
+      rate: item.rate.trim() || '0',
+      taxable_value: item.taxable_value.trim() || '0',
+      tax_rate: item.tax_rate.trim() || '0',
+    }));
+  }
+  return Object.keys(changes).length === 0 && edit.items === undefined && !confirmGuess ? null : edit;
+}

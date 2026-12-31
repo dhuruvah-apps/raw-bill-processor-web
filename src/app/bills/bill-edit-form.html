@@ -1,0 +1,81 @@
+<form class="edit" *transloco="let t" [formGroup]="form()" (ngSubmit)="save()">
+  <div class="fields" formGroupName="values">
+    @for (field of textFields(); track field) {
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ t('bill.field.' + field) }}</mat-label>
+        <input matInput [formControlName]="field" autocomplete="off" />
+        @if (field === 'invoice_date' || field === 'original_invoice_date') {
+          <mat-hint>{{ t('bill.edit.dateHint') }}</mat-hint>
+        }
+      </mat-form-field>
+    }
+    @if (asksAgainstB2cl()) {
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ t('bill.field.against_b2cl') }}</mat-label>
+        <mat-select formControlName="against_b2cl">
+          <mat-option value="">{{ t('bill.edit.unknown') }}</mat-option>
+          <mat-option value="Y">{{ t('bill.edit.yes') }}</mat-option>
+          <mat-option value="N">{{ t('bill.edit.no') }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    }
+  </div>
+
+  <h2>{{ t('bill.edit.amounts') }}</h2>
+  <div class="fields amounts" formGroupName="values">
+    @for (field of amountFields; track field) {
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ t('bill.field.' + field) }}</mat-label>
+        <input matInput [formControlName]="field" inputmode="decimal" autocomplete="off" />
+      </mat-form-field>
+    }
+  </div>
+
+  <h2>{{ t('bill.items') }}</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          @for (field of itemFields; track field) {
+            <th>{{ t('bill.item.' + field) }}</th>
+          }
+          <th></th>
+        </tr>
+      </thead>
+      <tbody formArrayName="items">
+        @for (item of form().controls.items.controls; track item; let index = $index) {
+          <tr [formGroupName]="index">
+            @for (field of itemFields; track field) {
+              <td>
+                <input class="cell" [class.wide]="field === 'item_description'" [formControlName]="field" [attr.aria-label]="t('bill.item.' + field)" autocomplete="off" />
+              </td>
+            }
+            <td>
+              <button mat-button type="button" (click)="removeItem(index)">{{ t('bill.edit.removeItem') }}</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <button mat-button type="button" (click)="addItem()">{{ t('bill.edit.addItem') }}</button>
+  </div>
+  <p class="muted">{{ t('bill.edit.hint') }}</p>
+
+  @if (bill().needs_confirmation) {
+    <mat-checkbox formControlName="confirm">{{ t('bill.confirmRates') }}</mat-checkbox>
+  }
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  @if (nothingChanged()) {
+    <p class="muted" role="status">{{ t('bill.edit.nothing') }}</p>
+  }
+
+  <div class="actions">
+    <button mat-button type="button" (click)="cancelled.emit()">{{ t('bill.cancel') }}</button>
+    <button mat-flat-button type="submit" [disabled]="busy()">{{ t('bill.edit.save') }}</button>
+  </div>
+</form>

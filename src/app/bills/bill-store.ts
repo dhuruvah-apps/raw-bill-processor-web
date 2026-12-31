@@ -4,7 +4,7 @@ import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { EMPTY, catchError, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
 
-import { API, type BillOut, type BillPage } from '../api/types';
+import { API, type BillEditIn, type BillOut, type BillPage } from '../api/types';
 import { codeOf, describe } from '../core/errors';
 
 /** Why a decision was refused in a way the person can fix (the API's 409 with a `code`). */
@@ -45,6 +45,16 @@ export const BillStore = signalStore(
       }
     };
 
+    const edit = (body: BillEditIn): Promise<BillOut | null> => {
+      const bill = store.bill();
+      if (bill === null) {
+        return Promise.resolve(null);
+      }
+      return change(() =>
+        firstValueFrom(http.patch<BillOut>(`${API}/bills/${encodeURIComponent(bill.record_hash)}`, body, { params: params(store.period()) })),
+      );
+    };
+
     return {
       load: rxMethod<{ hash: string; period: string | null }>(
         pipe(
@@ -74,17 +84,12 @@ export const BillStore = signalStore(
         );
       },
 
-      /** The operator checked the rates and codes the tool guessed. Saving that gives the bill a new hash, so the new bill is returned. */
+      /** Correct the bill. Changing the GSTIN or invoice number gives it a new hash, so the saved bill is returned. */
+      edit,
+
+      /** The operator checked the rates and codes the tool guessed. */
       confirmRates(): Promise<BillOut | null> {
-        const bill = store.bill();
-        if (bill === null) {
-          return Promise.resolve(null);
-        }
-        return change(() =>
-          firstValueFrom(
-            http.patch<BillOut>(`${API}/bills/${encodeURIComponent(bill.record_hash)}`, { changes: {}, confirm_guess: true }, { params: params(store.period()) }),
-          ),
-        );
+        return edit({ changes: {}, confirm_guess: true });
       },
 
       /** The hash of another bill still waiting for a decision (any client), or `null` when there is none. */
