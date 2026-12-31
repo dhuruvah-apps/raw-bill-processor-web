@@ -68,12 +68,23 @@
 }
 
 .guess,
-.problem {
+.problem,
+.zero-tax {
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
 
   p {
     margin: 0 0 0.5rem;
+  }
+}
+
+.zero-tax {
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+
+  .muted {
+    color: inherit;
+    margin: 0.5rem 0 0;
   }
 }
 

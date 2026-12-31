@@ -25,7 +25,19 @@
         @if (store.problem(); as problem) {
           <div class="problem" role="alert">
             <strong>{{ t('bill.cannotDecide') }}</strong>
-            <p>{{ problem.code === 'guess_unconfirmed' ? t('bill.problem.guess_unconfirmed') : problem.message }}</p>
+            <p>{{ problem.code === 'guess_unconfirmed' || problem.code === 'zero_tax_kind_needed' ? t('bill.problem.' + problem.code) : problem.message }}</p>
+          </div>
+        }
+
+        @if (asksZeroTaxKind() && !editing()) {
+          <div class="zero-tax" role="group" [attr.aria-label]="t('bill.zeroTax.title')">
+            <p>{{ t('bill.zeroTax.title') }}</p>
+            <mat-button-toggle-group [value]="bill.zero_tax_kind" [disabled]="blocked()" [attr.aria-label]="t('bill.zeroTax.title')" (change)="chooseZeroTaxKind($event.value)">
+              @for (kind of zeroTaxKinds; track kind) {
+                <mat-button-toggle [value]="kind">{{ t('bill.zeroTax.' + kind) }}</mat-button-toggle>
+              }
+            </mat-button-toggle-group>
+            <p class="muted">{{ t('bill.zeroTax.hint') }}</p>
           </div>
         }
 

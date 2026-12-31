@@ -95,7 +95,16 @@
     "cancel": "Cancel",
     "cannotDecide": "This bill could not be decided yet.",
     "problem": {
-      "guess_unconfirmed": "The tax rate or HSN/SAC was guessed from the item names, not read from the bill. Compare it with the original, press “I checked the rates and codes”, then approve."
+      "guess_unconfirmed": "The tax rate or HSN/SAC was guessed from the item names, not read from the bill. Compare it with the original, press “I checked the rates and codes”, then approve.",
+      "zero_tax_kind_needed": "This sale has no GST. Choose below whether it is nil-rated, exempt or non-GST, then approve."
+    },
+    "zeroTax": {
+      "label": "Sale with no GST",
+      "title": "This sale has no GST. It is:",
+      "NIL": "Nil-rated",
+      "EXEMPT": "Exempt",
+      "NONGST": "Non-GST",
+      "hint": "It is reported in Table 8 of GSTR-1, and it must be chosen before the bill can be approved. Check the original bill if you are not sure which it is."
     },
     "guessHint": "A tax rate or HSN/SAC on this bill was guessed from the bill. Compare it with the original, then confirm it before approving.",
     "confirmRates": "I checked the rates and codes",

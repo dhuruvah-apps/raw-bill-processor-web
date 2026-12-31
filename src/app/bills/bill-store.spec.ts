@@ -96,6 +96,27 @@ describe('BillStore', () => {
     expect(store.bill()?.needs_confirmation).toBe(false);
   });
 
+  it('chooses the kind of a sale with no GST, and keeps the refusal that asks for it', async () => {
+    await open({ supply_direction: 'SALES', voucher_type: 'INV', igst: 0 });
+
+    const refused = store.decide('APPROVED', '');
+    ctrl.expectOne(`${API}/bills/h1/decision?period=11-2026`).flush(
+      { detail: { code: 'zero_tax_kind_needed', message: 'Choose the kind.' } },
+      { status: 409, statusText: 'Conflict' },
+    );
+    expect(await refused).toBeNull();
+    expect(store.problem()?.code).toBe('zero_tax_kind_needed');
+
+    const chosen = store.setZeroTaxKind('EXEMPT');
+    const request = ctrl.expectOne(`${API}/bills/h1?period=11-2026`);
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({ changes: { zero_tax_kind: 'EXEMPT' }, confirm_guess: false });
+    request.flush(billOut({ zero_tax_kind: 'EXEMPT' }));
+
+    expect((await chosen)?.zero_tax_kind).toBe('EXEMPT');
+    expect(store.problem()).toBeNull();
+  });
+
   it('saves a correction and returns the bill with its new hash', async () => {
     await open();
 

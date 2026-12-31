@@ -93,6 +93,11 @@ export const BillStore = signalStore(
         return edit({ changes: {}, confirm_guess: true });
       },
 
+      /** Say what kind of sale with no GST this is (nil-rated, exempt or non-GST), which approving it needs. */
+      async setZeroTaxKind(kind: string): Promise<BillOut | null> {
+        return edit({ changes: { zero_tax_kind: kind }, confirm_guess: false });
+      },
+
       /** The hash of another bill still waiting for a decision (any client), or `null` when there is none. */
       async nextWaiting(): Promise<string | null> {
         const current = store.bill()?.record_hash;

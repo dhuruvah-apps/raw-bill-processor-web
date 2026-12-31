@@ -28,6 +28,10 @@
       <dt>{{ t('bill.againstB2cl') }}</dt>
       <dd>{{ bill().against_b2cl }}</dd>
     }
+    @if (bill().zero_tax_kind) {
+      <dt>{{ t('bill.zeroTax.label') }}</dt>
+      <dd>{{ t('bill.zeroTax.' + bill().zero_tax_kind) }}</dd>
+    }
   </dl>
 
   <table class="amounts">

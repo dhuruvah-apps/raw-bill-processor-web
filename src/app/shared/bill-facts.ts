@@ -23,6 +23,7 @@ export interface BillFactsData {
   original_invoice_no?: string;
   original_invoice_date?: string;
   against_b2cl?: string;
+  zero_tax_kind?: string;
 }
 
 /** The party, dates, amounts and line items of a bill, read only. */
