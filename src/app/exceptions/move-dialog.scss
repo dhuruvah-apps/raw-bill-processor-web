@@ -1,0 +1,16 @@
+.field {
+  width: 100%;
+}
+
+.match {
+  margin: 0.75rem 0 0;
+
+  &.none {
+    color: var(--mat-sys-error);
+  }
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+}

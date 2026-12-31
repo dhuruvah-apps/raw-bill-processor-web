@@ -1,0 +1,127 @@
+<section class="exceptions" *transloco="let t">
+  <header class="header">
+    <h1>{{ t('exceptions.title') }}</h1>
+    <app-period-form [period]="store.period()" [loading]="store.loading()" (chosen)="choosePeriod($event)" />
+  </header>
+
+  <p class="muted">{{ t('exceptions.summary', { bills: store.held().length, files: store.files().length }) }}</p>
+
+  <nav class="tabs" [attr.aria-label]="t('exceptions.title')">
+    <a
+      mat-stroked-button
+      routerLink="."
+      [queryParams]="{ tab: null }"
+      queryParamsHandling="merge"
+      [class.selected]="current() === 'held'"
+      [attr.aria-current]="current() === 'held' ? 'page' : null"
+    >
+      {{ t('exceptions.heldTab') }} ({{ store.held().length }})
+    </a>
+    <a
+      mat-stroked-button
+      routerLink="."
+      [queryParams]="{ tab: 'files' }"
+      queryParamsHandling="merge"
+      [class.selected]="current() === 'files'"
+      [attr.aria-current]="current() === 'files' ? 'page' : null"
+    >
+      {{ t('exceptions.filesTab') }} ({{ store.files().length }})
+    </a>
+  </nav>
+
+  @if (store.loading() || store.busy()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (store.error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  @if (jobs.running()) {
+    <p class="muted" role="status">{{ t('jobs.pausedNote') }}</p>
+  }
+
+  @if (current() === 'held') {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ t('bills.client') }}</th>
+            <th>{{ t('bills.invoice') }}</th>
+            <th>{{ t('bills.party') }}</th>
+            <th>{{ t('exceptions.why') }}</th>
+            <th>{{ t('exceptions.suggested') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (held of store.held(); track held.client_code + held.record_hash) {
+            <tr>
+              <td>{{ held.client_code }}</td>
+              <td>
+                <a [routerLink]="['/exceptions/bills', held.client_code, held.record_hash]" [queryParams]="listQuery()">
+                  {{ held.invoice_no || t('bills.noNumber') }}
+                </a>
+                <div class="muted">{{ held.source_file }}</div>
+              </td>
+              <td>
+                {{ held.counterparty_name }}
+                <div class="muted">{{ held.counterparty_gstin }}</div>
+              </td>
+              <td>{{ held.reason_text }}</td>
+              <td>
+                @if (held.suggested_target) {
+                  <span class="chip">{{ held.suggested_target }}</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="muted">{{ t('exceptions.noneHeld') }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ t('bills.client') }}</th>
+            <th>{{ t('exceptions.file') }}</th>
+            <th>{{ t('exceptions.error') }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (file of store.files(); track fileKey(file)) {
+            <tr>
+              <td>{{ file.client_code }}</td>
+              <td>{{ file.source_file }}</td>
+              <td>{{ file.error }}</td>
+              <td class="row-actions">
+                @if (file.has_file) {
+                  <button mat-button type="button" (click)="toggle(file)">
+                    {{ shown() === fileKey(file) ? t('exceptions.hideFile') : t('exceptions.showFile') }}
+                  </button>
+                }
+                @if (session.canOperate()) {
+                  <button mat-button type="button" [disabled]="blocked()" (click)="discard(file)">{{ t('exceptions.discard') }}</button>
+                }
+              </td>
+            </tr>
+            @if (shown() === fileKey(file)) {
+              <tr>
+                <td colspan="4">
+                  <app-source-viewer [url]="fileUrl(file)" [params]="fileParams(file)" [fileName]="file.source_file" />
+                </td>
+              </tr>
+            }
+          } @empty {
+            <tr>
+              <td colspan="4" class="muted">{{ t('exceptions.noneFailed') }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

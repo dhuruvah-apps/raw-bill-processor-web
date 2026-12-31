@@ -1,8 +1,6 @@
 import { Component, effect, inject, input, untracked } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
@@ -12,9 +10,9 @@ import type { BillOut } from '../api/types';
 import { SessionStore } from '../core/session-store';
 import { JobPanel } from '../jobs/job-panel';
 import { JobStore } from '../jobs/job-store';
-import { queryParams } from '../shared/http-helpers';
-import { PERIOD_PATTERN } from '../shared/period-helpers';
 import { RupeesPipe, ShortDatePipe } from '../shared/format';
+import { queryParams } from '../shared/http-helpers';
+import { PeriodForm } from '../shared/period-form';
 import { BillsStore, type StatusFilter } from './bills-store';
 
 const STATUSES: readonly StatusFilter[] = ['PENDING', 'APPROVED', 'REJECTED', 'ALL'];
@@ -22,17 +20,16 @@ const STATUSES: readonly StatusFilter[] = ['PENDING', 'APPROVED', 'REJECTED', 'A
 @Component({
   selector: 'app-bills-page',
   imports: [
-    ReactiveFormsModule,
     RouterLink,
     TranslocoDirective,
     MatButtonModule,
     MatFormFieldModule,
-    MatInputModule,
     MatProgressBarModule,
     MatSelectModule,
     RupeesPipe,
     ShortDatePipe,
     JobPanel,
+    PeriodForm,
   ],
   providers: [BillsStore],
   templateUrl: './bills-page.html',
@@ -49,15 +46,9 @@ export class BillsPage {
   /** From the address (`?period=11-2026`), so a list can be linked to. */
   readonly period = input<string | undefined>(undefined);
 
-  protected readonly form = inject(NonNullableFormBuilder).group({
-    period: ['', Validators.pattern(PERIOD_PATTERN)],
-  });
-
   constructor() {
     effect(() => {
-      const period = this.period() ?? null;
-      this.store.setPeriod(period);
-      this.form.controls.period.setValue(period ?? '', { emitEvent: false });
+      this.store.setPeriod(this.period() ?? null);
     });
     // A job that finishes while this page is open has read new bills: show them.
     effect(() => {
@@ -75,12 +66,8 @@ export class BillsPage {
     await this.jobs.start(kind, this.store.period());
   }
 
-  protected submitPeriod(): void {
-    if (this.form.invalid) {
-      return;
-    }
-    const period = this.form.getRawValue().period;
-    void this.router.navigate([], { queryParams: { period: period || null }, queryParamsHandling: 'merge' });
+  protected choosePeriod(period: string | null): void {
+    void this.router.navigate([], { queryParams: { period }, queryParamsHandling: 'merge' });
   }
 
   protected tax(bill: BillOut): number {

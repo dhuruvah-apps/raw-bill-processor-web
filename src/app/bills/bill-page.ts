@@ -8,12 +8,14 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import type { BillEditIn, BillOut } from '../api/types';
+import { API } from '../api/types';
 import { SessionStore } from '../core/session-store';
 import { JobStore } from '../jobs/job-store';
-import { RupeesPipe, ShortDatePipe } from '../shared/format';
+import { BillFacts } from '../shared/bill-facts';
+import { queryParams } from '../shared/http-helpers';
+import { SourceViewer } from '../shared/source-viewer';
 import { BillEditForm } from './bill-edit-form';
 import { BillStore } from './bill-store';
-import { SourceViewer } from './source-viewer';
 
 @Component({
   selector: 'app-bill-page',
@@ -25,9 +27,8 @@ import { SourceViewer } from './source-viewer';
     MatFormFieldModule,
     MatInputModule,
     MatProgressBarModule,
-    RupeesPipe,
-    ShortDatePipe,
     BillEditForm,
+    BillFacts,
     SourceViewer,
   ],
   providers: [BillStore],
@@ -52,6 +53,10 @@ export class BillPage {
 
   /** Deciding and editing are for operators and admins, and only for a bill that has not been decided. */
   protected readonly canDecide = computed(() => this.session.canOperate() && this.store.bill()?.approval_status === 'PENDING');
+
+  /** Where the original file of this bill is served, and the period it is looked up in. */
+  protected readonly sourceUrl = computed(() => `${API}/bills/${encodeURIComponent(this.store.bill()?.record_hash ?? this.hash())}/source`);
+  protected readonly sourceParams = computed(() => queryParams({ period: this.period() ?? null }));
 
   constructor() {
     effect(() => {

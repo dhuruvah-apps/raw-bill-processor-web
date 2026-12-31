@@ -1,0 +1,10 @@
+<form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()" class="period">
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ t('overview.period') }}</mat-label>
+    <input matInput formControlName="period" [placeholder]="placeholder()" maxlength="7" />
+    @if (form.controls.period.invalid) {
+      <mat-error>{{ t('overview.periodHint') }}</mat-error>
+    }
+  </mat-form-field>
+  <button mat-flat-button type="submit" [disabled]="form.invalid || loading()">{{ t('overview.load') }}</button>
+</form>

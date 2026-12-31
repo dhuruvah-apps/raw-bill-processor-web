@@ -1,16 +1,7 @@
 <section class="bills" *transloco="let t">
   <header class="header">
     <h1>{{ t('bills.title') }}</h1>
-    <form [formGroup]="form" (ngSubmit)="submitPeriod()" class="period">
-      <mat-form-field subscriptSizing="dynamic">
-        <mat-label>{{ t('overview.period') }}</mat-label>
-        <input matInput formControlName="period" placeholder="MM-YYYY" maxlength="7" />
-        @if (form.controls.period.invalid) {
-          <mat-error>{{ t('overview.periodHint') }}</mat-error>
-        }
-      </mat-form-field>
-      <button mat-flat-button type="submit" [disabled]="form.invalid">{{ t('overview.load') }}</button>
-    </form>
+    <app-period-form [period]="store.period()" (chosen)="choosePeriod($event)" />
   </header>
 
   @if (session.canOperate()) {

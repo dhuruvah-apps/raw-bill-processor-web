@@ -4,6 +4,12 @@
     <nav class="nav">
       <a mat-button routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ t('shell.overview') }}</a>
       <a mat-button routerLink="/bills" routerLinkActive="active">{{ t('shell.bills') }}</a>
+      <a mat-button routerLink="/exceptions" routerLinkActive="active">
+        {{ t('shell.exceptions') }}
+        @if (exceptionTotal() > 0) {
+          <span class="badge" [attr.aria-label]="t('shell.exceptionsWaiting', { count: exceptionTotal() })">{{ exceptionTotal() }}</span>
+        }
+      </a>
     </nav>
     <span class="spacer"></span>
     @if (user(); as current) {

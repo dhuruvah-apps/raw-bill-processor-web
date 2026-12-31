@@ -1,0 +1,27 @@
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title>{{ t('exceptions.move.title') }}</h2>
+  <mat-dialog-content>
+    @if (data.targets.length === 0) {
+      <p>{{ t('exceptions.move.noClients') }}</p>
+    } @else {
+      <mat-form-field class="field" subscriptSizing="dynamic">
+        <mat-label>{{ t('exceptions.move.choose') }}</mat-label>
+        <mat-select [value]="chosen()" (selectionChange)="chosen.set($event.value)">
+          @for (target of data.targets; track target.client_code) {
+            <mat-option [value]="target.client_code">{{ target.client_code }} · {{ target.gstin }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      @if (match(); as kind) {
+        <p class="match" [class.none]="kind === 'none'">
+          {{ t('exceptions.move.match.' + kind, { target: chosen() }) }}
+        </p>
+        <p class="muted">{{ t('exceptions.move.note', { target: chosen() }) }}</p>
+      }
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>{{ t('bill.cancel') }}</button>
+    <button mat-flat-button type="button" [disabled]="chosen() === null" (click)="confirm()">{{ t('exceptions.move.confirm') }}</button>
+  </mat-dialog-actions>
+</ng-container>

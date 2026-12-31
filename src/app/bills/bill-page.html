@@ -41,88 +41,7 @@
         @if (editing()) {
           <app-bill-edit-form [bill]="bill" [busy]="blocked()" [error]="store.error()" (saved)="save($event)" (cancelled)="editing.set(false)" />
         } @else {
-          <dl class="facts">
-            <dt>{{ t('bills.party') }}</dt>
-            <dd>
-              {{ bill.counterparty_name }}
-              <span class="muted">{{ bill.counterparty_gstin }}</span>
-            </dd>
-            <dt>{{ t('bill.date') }}</dt>
-            <dd>{{ bill.invoice_date | shortDate }}</dd>
-            <dt>{{ t('bills.type') }}</dt>
-            <dd>{{ t('bills.direction.' + bill.supply_direction) }} · {{ bill.voucher_type }}</dd>
-            <dt>{{ t('bill.pos') }}</dt>
-            <dd>{{ bill.pos_state_code }}</dd>
-            <dt>{{ t('bill.hsn') }}</dt>
-            <dd>{{ bill.hsn_sac }}</dd>
-            @if (bill.original_invoice_no) {
-              <dt>{{ t('bill.original') }}</dt>
-              <dd>{{ bill.original_invoice_no }} · {{ bill.original_invoice_date | shortDate }}</dd>
-            }
-            @if (bill.against_b2cl) {
-              <dt>{{ t('bill.againstB2cl') }}</dt>
-              <dd>{{ bill.against_b2cl }}</dd>
-            }
-          </dl>
-
-          <table class="amounts">
-            <tbody>
-              <tr>
-                <th>{{ t('bills.taxable') }}</th>
-                <td>{{ bill.taxable_value | rupees }}</td>
-              </tr>
-              <tr>
-                <th>CGST</th>
-                <td>{{ bill.cgst | rupees }}</td>
-              </tr>
-              <tr>
-                <th>SGST</th>
-                <td>{{ bill.sgst | rupees }}</td>
-              </tr>
-              <tr>
-                <th>IGST</th>
-                <td>{{ bill.igst | rupees }}</td>
-              </tr>
-              <tr>
-                <th>{{ t('bill.cess') }}</th>
-                <td>{{ bill.cess | rupees }}</td>
-              </tr>
-              <tr class="total">
-                <th>{{ t('bills.total') }}</th>
-                <td>{{ bill.grand_total | rupees }}</td>
-              </tr>
-            </tbody>
-          </table>
-
-          @if (bill.items.length > 0) {
-            <h2>{{ t('bill.items') }}</h2>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>{{ t('bill.description') }}</th>
-                    <th>{{ t('bill.hsn') }}</th>
-                    <th class="num">{{ t('bill.quantity') }}</th>
-                    <th class="num">{{ t('bill.rate') }}</th>
-                    <th class="num">{{ t('bills.taxable') }}</th>
-                    <th class="num">{{ t('bill.taxRate') }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (item of bill.items; track $index) {
-                    <tr>
-                      <td>{{ item.item_description }}</td>
-                      <td>{{ item.hsn_sac }}</td>
-                      <td class="num">{{ item.quantity }} {{ item.unit }}</td>
-                      <td class="num">{{ item.rate | rupees }}</td>
-                      <td class="num">{{ item.taxable_value | rupees }}</td>
-                      <td class="num">{{ item.tax_rate }}%</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          }
+          <app-bill-facts [bill]="bill" />
         }
 
         @if (bill.review_notes.length > 0) {
@@ -164,7 +83,7 @@
         }
       </div>
 
-      <app-source-viewer [hash]="bill.record_hash" [period]="period() ?? null" [fileName]="bill.source_file" />
+      <app-source-viewer [url]="sourceUrl()" [params]="sourceParams()" [fileName]="bill.source_file" />
     </div>
   }
 </section>

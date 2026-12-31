@@ -1,0 +1,16 @@
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title>{{ t(data.prefix + '.title') }}</h2>
+  <mat-dialog-content>
+    <p>{{ t(data.prefix + '.note') }}</p>
+    <mat-form-field class="field" subscriptSizing="dynamic">
+      <mat-label>{{ t(data.prefix + '.label') }}</mat-label>
+      <textarea matInput [formControl]="reason" maxlength="500" rows="3"></textarea>
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>{{ t('bill.cancel') }}</button>
+    <button mat-flat-button type="button" class="danger" [disabled]="reason.value.trim() === ''" (click)="confirm()">
+      {{ t(data.prefix + '.confirm') }}
+    </button>
+  </mat-dialog-actions>
+</ng-container>

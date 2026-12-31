@@ -17,6 +17,15 @@
   background: var(--mat-sys-secondary-container);
 }
 
+.badge {
+  margin-left: 0.5rem;
+  padding: 0 0.5rem;
+  border-radius: 1rem;
+  font: var(--mat-sys-label-medium);
+  background: var(--mat-sys-error);
+  color: var(--mat-sys-on-error);
+}
+
 .who {
   display: grid;
   padding: 0.5rem 1rem;

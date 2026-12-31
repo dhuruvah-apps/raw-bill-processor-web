@@ -13,6 +13,11 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', loadComponent: async () => (await import('./overview/overview-page')).OverviewPage },
       { path: 'bills', loadComponent: async () => (await import('./bills/bills-page')).BillsPage },
       { path: 'bills/:hash', loadComponent: async () => (await import('./bills/bill-page')).BillPage },
+      { path: 'exceptions', loadComponent: async () => (await import('./exceptions/exceptions-page')).ExceptionsPage },
+      {
+        path: 'exceptions/bills/:clientCode/:hash',
+        loadComponent: async () => (await import('./exceptions/held-bill-page')).HeldBillPage,
+      },
     ],
   },
   { path: '**', redirectTo: '' },

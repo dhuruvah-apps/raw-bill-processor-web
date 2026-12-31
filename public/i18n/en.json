@@ -42,6 +42,8 @@
   "shell": {
     "overview": "Overview",
     "bills": "Bills",
+    "exceptions": "Exceptions",
+    "exceptionsWaiting": "{{ count }} waiting",
     "signOut": "Sign out",
     "role": { "viewer": "Viewer", "operator": "Operator", "admin": "Admin" }
   },
@@ -71,7 +73,7 @@
       "REJECTED": "Rejected",
       "ALL": "All"
     },
-    "direction": { "SALES": "Sale", "PURCHASE": "Purchase" }
+    "direction": { "SALES": "Sale", "PURCHASE": "Purchase", "unknown": "Sale or purchase not known" }
   },
   "bill": {
     "date": "Invoice date",
@@ -138,6 +140,52 @@
       "removeItem": "Remove",
       "hint": "Only what you change is saved. The amounts must add up (taxable value plus taxes equals the total) or nothing is saved. A line item you change gets its GST amounts worked out again from its taxable value and tax rate.",
       "nothing": "Nothing was changed."
+    }
+  },
+  "exceptions": {
+    "title": "Exceptions",
+    "summary": "{{ bills }} held bill(s) and {{ files }} failed file(s) need attention.",
+    "heldTab": "Held bills",
+    "filesTab": "Failed files",
+    "why": "Why it was held back",
+    "suggested": "Probably belongs to",
+    "file": "File",
+    "error": "Why it could not be read",
+    "noneHeld": "No bills are held back.",
+    "noneFailed": "No files failed.",
+    "showFile": "Show the file",
+    "hideFile": "Hide the file",
+    "discard": "Discard",
+    "heldMissing": "This held bill could not be found. It may already have been handled.",
+    "close": "Close",
+    "move": {
+      "open": "Move to another client",
+      "title": "Move to another client",
+      "choose": "Move this bill to which client?",
+      "noClients": "There is no other client to move the bill to.",
+      "match": {
+        "buyer": "The buyer GSTIN on the bill is {{ target }}'s.",
+        "seller": "The seller GSTIN on the bill is {{ target }}'s.",
+        "none": "Neither GSTIN on the bill is {{ target }}'s."
+      },
+      "note": "The bill and its original file move with it. It is classified again and checked for {{ target }}, then waits in their review queue.",
+      "confirm": "Move",
+      "doneReview": "Moved to {{ target }}. It is now in their review queue.",
+      "doneHeld": "Moved to {{ target }}, but it is held there because: {{ reasons }}"
+    },
+    "discardBill": {
+      "title": "Discard this bill",
+      "note": "It is removed from the exceptions and never becomes processed data. The reason is logged and the original file is kept. This cannot be undone here.",
+      "label": "Why is this being discarded? (not an invoice, a duplicate, dropped in by mistake…)",
+      "confirm": "Discard",
+      "done": "The bill was discarded."
+    },
+    "discardFile": {
+      "title": "Discard this file",
+      "note": "The file is set aside in a “discarded” folder, not deleted. The reason is logged. This cannot be undone here.",
+      "label": "Why is this being discarded?",
+      "confirm": "Discard",
+      "done": "The file was set aside."
     }
   },
   "jobs": {

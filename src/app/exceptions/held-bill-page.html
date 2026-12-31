@@ -1,0 +1,47 @@
+<section class="held" *transloco="let t">
+  <header class="header">
+    <a mat-button routerLink="/exceptions" [queryParams]="listQuery()">← {{ t('exceptions.title') }}</a>
+    @if (held(); as bill) {
+      <h1>{{ bill.invoice_no || t('bills.noNumber') }}</h1>
+      <span class="muted">{{ bill.client_code }}</span>
+    }
+  </header>
+
+  @if (store.loading() || store.busy()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (store.error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (held(); as bill) {
+    <div class="layout">
+      <div class="details">
+        <div class="why" role="note">
+          <strong>{{ t('exceptions.why') }}</strong>
+          <ul>
+            @for (reason of reasons(); track $index) {
+              <li>{{ reason }}</li>
+            }
+          </ul>
+        </div>
+
+        <app-bill-facts [bill]="bill" />
+
+        @if (session.canOperate()) {
+          @if (jobs.running()) {
+            <p class="muted" role="status">{{ t('jobs.pausedNote') }}</p>
+          }
+          <div class="decision">
+            <button mat-stroked-button type="button" [disabled]="blocked()" (click)="move(bill)">{{ t('exceptions.move.open') }}</button>
+            <button mat-stroked-button type="button" class="danger" [disabled]="blocked()" (click)="discard(bill)">{{ t('exceptions.discard') }}</button>
+          </div>
+        }
+      </div>
+
+      <app-source-viewer [url]="sourceUrl()" [params]="sourceParams()" [fileName]="bill.source_file" />
+    </div>
+  } @else if (!store.loading()) {
+    <p class="muted">{{ t('exceptions.heldMissing') }}</p>
+  }
+</section>

@@ -4,9 +4,6 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslocoDirective } from '@jsverse/transloco';
 
-import { API } from '../api/types';
-import { queryParams } from '../shared/http-helpers';
-
 /**
  * The file a bill was read from, shown beside its details. The file is fetched with the access token (a page cannot add a header
  * to an image or a frame) and shown from a temporary address that only this page can use.
@@ -69,16 +66,19 @@ import { queryParams } from '../shared/http-helpers';
   `,
 })
 export class SourceViewer {
-  readonly hash = input.required<string>();
-  readonly period = input<string | null>(null);
+  /** The API address of the file, and the query it needs. */
+  readonly url = input.required<string>();
+  readonly params = input<Record<string, string | number>>({});
   readonly fileName = input('');
 
   private readonly sanitizer = inject(DomSanitizer);
 
-  protected readonly file = httpResource.blob(() => ({
-    url: `${API}/bills/${encodeURIComponent(this.hash())}/source`,
-    params: queryParams({ period: this.period() }),
-  }));
+  /** The same file and query is the same request, even when a caller passes a new object for the query every time. */
+  private readonly request = computed(() => ({ url: this.url(), params: this.params() }), {
+    equal: (a, b) => a.url === b.url && JSON.stringify(a.params) === JSON.stringify(b.params),
+  });
+
+  protected readonly file = httpResource.blob(this.request);
 
   protected readonly address = signal<string | null>(null);
 
