@@ -59,13 +59,31 @@
                 <strong>{{ client.client_code }}</strong> {{ client.name }}
                 <div class="muted">{{ client.gstin }} · {{ client.frequency }}</div>
               </td>
-              <td>{{ humanize(client.upload) }}</td>
+              <td>
+                @if (isUploadStatus(client.upload)) {
+                  {{ t('overview.uploadStatus.' + client.upload) }}
+                } @else {
+                  {{ humanize(client.upload) }}
+                }
+              </td>
               <td class="num">{{ client.waiting }}</td>
               <td class="num">{{ client.approved }}</td>
               <td class="num">{{ client.rejected }}</td>
               <td class="num">{{ client.held }}</td>
-              <td>{{ humanize(client.gstr1) }}</td>
-              <td>{{ humanize(client.gstr3b) }}</td>
+              <td>
+                @if (isFilingStatus(client.gstr1)) {
+                  {{ t('overview.filingStatus.' + client.gstr1) }}
+                } @else {
+                  {{ humanize(client.gstr1) }}
+                }
+              </td>
+              <td>
+                @if (isFilingStatus(client.gstr3b)) {
+                  {{ t('overview.filingStatus.' + client.gstr3b) }}
+                } @else {
+                  {{ humanize(client.gstr3b) }}
+                }
+              </td>
               <td class="num">{{ client.open_notices }}</td>
               <td>
                 <span [class]="'chip ' + client.priority">{{ t('overview.priority.' + client.priority) }}</span>

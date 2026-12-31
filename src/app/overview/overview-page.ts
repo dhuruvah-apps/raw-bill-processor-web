@@ -9,8 +9,19 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { OverviewStore } from './overview-store';
 
 const PRIORITIES = ['URGENT', 'ATTENTION', 'ON_TRACK', 'DONE'] as const;
+const UPLOAD_STATUSES: readonly string[] = ['FOLDER_MISSING', 'PENDING_UPLOAD', 'IN_QUEUE', 'NEEDS_REVIEW', 'READY_FOR_STEP3'];
+const FILING_STATUSES: readonly string[] = [
+  'PENDING',
+  'OVERDUE',
+  'FILED_ON_TIME',
+  'FILED_LATE',
+  'READY_CLIENT_APPROVED',
+  'READY_SNAPSHOT_FROZEN',
+  'OPTIONAL',
+  'PAY_IF_DUE',
+];
 
-/** ``FILED_ON_TIME`` as ``Filed on time``: the API's status codes, until they have words of their own. */
+/** ``FILED_ON_TIME`` as ``Filed on time``: a status code the texts do not know yet (the API may add some). */
 export function humanize(code: string): string {
   const words = code.replaceAll('_', ' ').toLowerCase();
   return words.charAt(0).toUpperCase() + words.slice(1);
@@ -27,6 +38,8 @@ export class OverviewPage {
   protected readonly store = inject(OverviewStore);
   protected readonly priorities = PRIORITIES;
   protected readonly humanize = humanize;
+  protected readonly isUploadStatus = (code: string): boolean => UPLOAD_STATUSES.includes(code);
+  protected readonly isFilingStatus = (code: string): boolean => FILING_STATUSES.includes(code);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     period: ['', Validators.pattern(/^(0[1-9]|1[0-2])-20\d{2}$/)],

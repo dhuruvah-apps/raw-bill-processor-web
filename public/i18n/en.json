@@ -158,6 +158,23 @@
     "gstr3b": "GSTR-3B",
     "notices": "Open notices",
     "priorityHeading": "Priority",
+    "uploadStatus": {
+      "FOLDER_MISSING": "Folder missing",
+      "PENDING_UPLOAD": "Nothing uploaded",
+      "IN_QUEUE": "Waiting to be processed",
+      "NEEDS_REVIEW": "Needs review",
+      "READY_FOR_STEP3": "Ready"
+    },
+    "filingStatus": {
+      "PENDING": "Pending",
+      "OVERDUE": "Overdue",
+      "FILED_ON_TIME": "Filed on time",
+      "FILED_LATE": "Filed late",
+      "READY_CLIENT_APPROVED": "Ready to file",
+      "READY_SNAPSHOT_FROZEN": "Ready to file",
+      "OPTIONAL": "Optional",
+      "PAY_IF_DUE": "Pay if tax is due"
+    },
     "nextStep": "Next step",
     "empty": "There are no clients yet.",
     "priority": {
