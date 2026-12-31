@@ -63,6 +63,7 @@ export function billOut(changes: Partial<BillOut> = {}): BillOut {
     original_invoice_no: '',
     original_invoice_date: '',
     against_b2cl: '',
+    zero_tax_kind: '',
     ...changes,
   };
 }

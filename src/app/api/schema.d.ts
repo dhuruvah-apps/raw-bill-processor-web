@@ -389,8 +389,9 @@ export interface paths {
         put?: never;
         /**
          * Decide
-         * @description Approve or reject a bill. A bill with a guessed rate or HSN, or a note to an unregistered buyer that cannot be
-         *     placed in the GSTR-1, is refused with 409 and a `code` saying what to do first.
+         * @description Approve or reject a bill. A bill with a guessed rate or HSN, a note to an unregistered buyer that cannot be placed in the
+         *     GSTR-1, or a sale with no tax that is not yet said to be nil-rated, exempt or non-GST, is refused with 409 and a `code`
+         *     (`guess_unconfirmed`, `note_unplaced`, `zero_tax_kind_needed`) saying what to do first.
          */
         post: operations["decide_api_v1_bills__record_hash__decision_post"];
         delete?: never;
@@ -1407,7 +1408,8 @@ export interface paths {
         /**
          * Send Vendor Itc Reminders
          * @description Email the vendors on the plan who have an address and were not emailed for this period yet. These go to people outside
-         *     the practice, so check the plan first. It pauses between emails, so it runs as a job; poll GET /jobs/{id}. The result
+         *     the practice, so check the plan first. Before `earliest_send_date` (the day GSTR-2B is made) it is refused with 409
+         *     `too_early` unless `send_early` is true. It pauses between emails, so it runs as a job; poll GET /jobs/{id}. The result
          *     lists `sent`, `skipped` and `failed`; a vendor whose email failed is tried again next time.
          */
         post: operations["send_vendor_itc_reminders_api_v1_notifications_vendor_reminders_send_post"];
@@ -1578,6 +1580,36 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tracker/due-date-overrides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Due Date Overrides
+         * @description The due dates set by hand, in period order. They win over the statutory dates in Settings.
+         */
+        get: operations["list_due_date_overrides_api_v1_tracker_due_date_overrides_get"];
+        /**
+         * Set Due Date Override
+         * @description Set the due date of one return type in one period, for every state or one, when a notification moves it (a portal outage, a
+         *     relief order). It replaces an entry for the same return type, period and state, and the filing tracker uses it from the next
+         *     time it is read: late fees and the overdue status follow it. An admin does this, because it changes what the tracker says is late.
+         */
+        put: operations["set_due_date_override_api_v1_tracker_due_date_overrides_put"];
+        post?: never;
+        /**
+         * Remove Due Date Override
+         * @description Go back to the statutory due date for that return type, period and state.
+         */
+        delete: operations["remove_due_date_override_api_v1_tracker_due_date_overrides_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1848,6 +1880,11 @@ export interface components {
             sgst?: string | null;
             /** Taxable Value */
             taxable_value?: string | null;
+            /**
+             * Zero Tax Kind
+             * @description NIL, EXEMPT or NONGST for a sale with no tax; empty to clear it.
+             */
+            zero_tax_kind?: string | null;
         };
         /** BillEditIn */
         BillEditIn: {
@@ -1929,6 +1966,11 @@ export interface components {
             taxable_value: number;
             /** Voucher Type */
             voucher_type: string;
+            /**
+             * Zero Tax Kind
+             * @description A sale with no tax: NIL, EXEMPT or NONGST (reported in Table 8 of GSTR-1), or empty. Such a sale cannot be approved until it is chosen.
+             */
+            zero_tax_kind: string;
         };
         /** BillPage */
         BillPage: {
@@ -2146,6 +2188,68 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** DueDateOverrideIn */
+        DueDateOverrideIn: {
+            /**
+             * Due Date
+             * Format: date
+             * @description The new due date, after the period has ended.
+             */
+            due_date: string;
+            /**
+             * Note
+             * @description Which notification moved it, for the record.
+             * @default
+             */
+            note: string;
+            /**
+             * Period
+             * @description MM-YYYY: the period the return is for.
+             */
+            period: string;
+            /**
+             * Return Type
+             * @enum {string}
+             */
+            return_type: "GSTR1" | "GSTR3B" | "IFF" | "PMT06";
+            /**
+             * State Code
+             * @description Two digits (the first two of a GSTIN) or empty for every state.
+             * @default
+             */
+            state_code: string;
+        };
+        /** DueDateOverrideOut */
+        DueDateOverrideOut: {
+            /**
+             * Due Date
+             * Format: date
+             * @description The new due date, after the period has ended.
+             */
+            due_date: string;
+            /**
+             * Note
+             * @description Which notification moved it, for the record.
+             * @default
+             */
+            note: string;
+            /**
+             * Period
+             * @description MM-YYYY: the period the return is for.
+             */
+            period: string;
+            /**
+             * Return Type
+             * @enum {string}
+             */
+            return_type: "GSTR1" | "GSTR3B" | "IFF" | "PMT06";
+            /**
+             * State Code
+             * @description Two digits (the first two of a GSTIN) or empty for every state.
+             * @default
+             */
+            state_code: string;
+        };
         /** ExceptionCounts */
         ExceptionCounts: {
             /** Failed Files */
@@ -2234,7 +2338,7 @@ export interface components {
             client_codes: string[];
             /**
              * Confirm No Unsupported Supplies
-             * @description This period has none of the supplies this tool cannot include: exports, SEZ supplies, nil-rated or exempt supplies, reverse charge, advances received, amendments, receipt, payment or refund vouchers, or delivery challans.
+             * @description This period has none of the supplies this tool cannot include: exports, SEZ supplies, reverse charge, advances received, amendments, credit or debit notes of nil-rated, exempt or non-GST supplies, bills that mix taxed and untaxed lines, receipt, payment or refund vouchers, or delivery challans.
              * @constant
              */
             confirm_no_unsupported_supplies: true;
@@ -2622,7 +2726,7 @@ export interface components {
             confirm_no_sales: true;
             /**
              * Confirm No Unsupported Supplies
-             * @description This period has none of the supplies this tool cannot include: exports, SEZ supplies, nil-rated or exempt supplies, reverse charge, advances received, amendments, receipt, payment or refund vouchers, or delivery challans.
+             * @description This period has none of the supplies this tool cannot include: exports, SEZ supplies, reverse charge, advances received, amendments, credit or debit notes of nil-rated, exempt or non-GST supplies, bills that mix taxed and untaxed lines, receipt, payment or refund vouchers, or delivery challans.
              * @constant
              */
             confirm_no_unsupported_supplies: true;
@@ -2885,7 +2989,10 @@ export interface components {
             cess_claimable: number;
             /** Cgst Claimable */
             cgst_claimable: number;
-            /** Claimable Itc */
+            /**
+             * Claimable Itc
+             * @description Tax matched in GSTR-2B and counted in the eligible figure. It is a working figure for a person to verify, not a decision to claim: the tool does not check blocked credits (Section 17(5)) or the 180-day payment rule (Rule 37).
+             */
             claimable_itc: number;
             /** Igst Claimable */
             igst_claimable: number;
@@ -2898,6 +3005,12 @@ export interface components {
             invoice_date: string;
             /** Invoice No */
             invoice_no: string;
+            /**
+             * Itc Checks
+             * @description Empty, or `TIME_LIMIT_16_4`: the invoice is of an earlier financial year and past the 30 November limit of Section 16(4), so it is matched but counted as `claimable_itc` 0.
+             * @enum {string}
+             */
+            itc_checks: "" | "TIME_LIMIT_16_4";
             /** Sgst Claimable */
             sgst_claimable: number;
             /**
@@ -2979,6 +3092,11 @@ export interface components {
             supply_direction?: ("SALES" | "PURCHASE") | null;
             /** Taxable Value */
             taxable_value?: string | null;
+            /**
+             * Zero Tax Kind
+             * @description NIL, EXEMPT or NONGST for a sale with no tax; empty to clear it.
+             */
+            zero_tax_kind?: string | null;
         };
         /** ReleaseIn */
         ReleaseIn: {
@@ -3089,6 +3207,12 @@ export interface components {
              * @constant
              */
             confirm: true;
+            /**
+             * Send Early
+             * @description Send even though it is before earliest_send_date in the plan.
+             * @default false
+             */
+            send_early: boolean;
         };
         /** SeriesGapOut */
         SeriesGapOut: {
@@ -3363,6 +3487,12 @@ export interface components {
         VendorReminderPlanOut: {
             /** Already Sent */
             already_sent: number;
+            /**
+             * Earliest Send Date
+             * Format: date
+             * @description GSTR-2B for the period is made on the 14th of the next month, after suppliers' GSTR-1 / IFF is due, so a vendor reminder before this day may chase an invoice that is still on its way.
+             */
+            earliest_send_date: string;
             /** No Email */
             no_email: number;
             /** Period */
@@ -3371,6 +3501,11 @@ export interface components {
             targets: components["schemas"]["VendorReminderTargetOut"][];
             /** To Send */
             to_send: number;
+            /**
+             * Too Early
+             * @description Today is before earliest_send_date; sending needs send_early.
+             */
+            too_early: boolean;
         };
         /** VendorReminderTargetOut */
         VendorReminderTargetOut: {
@@ -6161,6 +6296,90 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TrackerOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_due_date_overrides_api_v1_tracker_due_date_overrides_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DueDateOverrideOut"][];
+                };
+            };
+        };
+    };
+    set_due_date_override_api_v1_tracker_due_date_overrides_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DueDateOverrideIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DueDateOverrideOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_due_date_override_api_v1_tracker_due_date_overrides_delete: {
+        parameters: {
+            query: {
+                return_type: string;
+                period: string;
+                state_code?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
