@@ -4,19 +4,8 @@ import { Router } from '@angular/router';
 import { catchError, from, switchMap, throwError } from 'rxjs';
 
 import { API } from '../api/types';
-import { codeOf } from './errors';
+import { isOpen, needsTwoFactorSetup } from './auth-interceptor-helpers';
 import { SessionStore } from './session-store';
-
-/** The calls that are made before there is a token, or that make one: they carry no bearer and are never retried. */
-const OPEN = [`${API}/auth/login`, `${API}/auth/refresh`, `${API}/auth/logout`, `${API}/auth/oidc/status`];
-
-function isOpen(url: string): boolean {
-  return OPEN.some((open) => url === open || url.startsWith(`${open}/`) || url.startsWith(`${open}?`));
-}
-
-function needsTwoFactorSetup(error: HttpErrorResponse): boolean {
-  return error.status === 403 && codeOf(error) === 'mfa_setup_required';
-}
 
 /**
  * Puts the access token on calls to the API. A 401 means it has expired: the session is refreshed once (all calls that failed

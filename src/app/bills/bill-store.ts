@@ -6,6 +6,7 @@ import { EMPTY, catchError, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
 
 import { API, type BillEditIn, type BillOut, type BillPage } from '../api/types';
 import { codeOf, describe } from '../core/errors';
+import { queryParams } from '../shared/http-helpers';
 
 /** Why a decision was refused in a way the person can fix (the API's 409 with a `code`). */
 export interface Problem {
@@ -21,10 +22,6 @@ interface BillState {
   busy: boolean;
   error: string | null;
   problem: Problem | null;
-}
-
-function params(period: string | null): Record<string, string> {
-  return period === null ? {} : { period };
 }
 
 /** One bill under review: its details, and the decisions made on it. */
@@ -51,7 +48,7 @@ export const BillStore = signalStore(
         return null;
       }
       return change(async () =>
-        firstValueFrom(http.patch<BillOut>(`${API}/bills/${encodeURIComponent(bill.record_hash)}`, body, { params: params(store.period()) })),
+        firstValueFrom(http.patch<BillOut>(`${API}/bills/${encodeURIComponent(bill.record_hash)}`, body, { params: queryParams({ period: store.period() }) })),
       );
     };
 
@@ -62,7 +59,7 @@ export const BillStore = signalStore(
             patchState(store, { loading: true, error: null, problem: null, period, bill: null });
           }),
           switchMap(({ hash, period }) =>
-            http.get<BillOut>(`${API}/bills/${encodeURIComponent(hash)}`, { params: params(period) }).pipe(
+            http.get<BillOut>(`${API}/bills/${encodeURIComponent(hash)}`, { params: queryParams({ period }) }).pipe(
               tap((bill) => {
                 patchState(store, { bill, loading: false });
               }),
@@ -83,7 +80,7 @@ export const BillStore = signalStore(
         }
         return change(async () =>
           firstValueFrom(
-            http.post<BillOut>(`${API}/bills/${encodeURIComponent(bill.record_hash)}/decision`, { status, reason }, { params: params(store.period()) }),
+            http.post<BillOut>(`${API}/bills/${encodeURIComponent(bill.record_hash)}/decision`, { status, reason }, { params: queryParams({ period: store.period() }) }),
           ),
         );
       },
@@ -100,7 +97,7 @@ export const BillStore = signalStore(
       async nextWaiting(): Promise<string | null> {
         const current = store.bill()?.record_hash;
         const page = await firstValueFrom(
-          http.get<BillPage>(`${API}/bills`, { params: { ...params(store.period()), approval_status: 'PENDING', limit: 2 } }),
+          http.get<BillPage>(`${API}/bills`, { params: { ...queryParams({ period: store.period() }), approval_status: 'PENDING', limit: 2 } }),
         );
         return page.items.find((item) => item.record_hash !== current)?.record_hash ?? null;
       },

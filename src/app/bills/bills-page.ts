@@ -12,6 +12,8 @@ import type { BillOut } from '../api/types';
 import { SessionStore } from '../core/session-store';
 import { JobPanel } from '../jobs/job-panel';
 import { JobStore } from '../jobs/job-store';
+import { queryParams } from '../shared/http-helpers';
+import { PERIOD_PATTERN } from '../shared/period-helpers';
 import { RupeesPipe, ShortDatePipe } from '../shared/format';
 import { BillsStore, type StatusFilter } from './bills-store';
 
@@ -48,7 +50,7 @@ export class BillsPage {
   readonly period = input<string | undefined>(undefined);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
-    period: ['', Validators.pattern(/^(0[1-9]|1[0-2])-20\d{2}$/)],
+    period: ['', Validators.pattern(PERIOD_PATTERN)],
   });
 
   constructor() {
@@ -86,8 +88,7 @@ export class BillsPage {
   }
 
   /** The address of a bill, keeping the period the list is for. */
-  protected queryFor(): { period: string } | Record<string, never> {
-    const period = this.store.period();
-    return period === null ? {} : { period };
+  protected queryFor(): Record<string, string | number> {
+    return queryParams({ period: this.store.period() });
   }
 }

@@ -7,15 +7,13 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
-import type { BillEditIn, BillOut, Role } from '../api/types';
+import type { BillEditIn, BillOut } from '../api/types';
 import { SessionStore } from '../core/session-store';
 import { JobStore } from '../jobs/job-store';
 import { RupeesPipe, ShortDatePipe } from '../shared/format';
 import { BillEditForm } from './bill-edit-form';
 import { BillStore } from './bill-store';
 import { SourceViewer } from './source-viewer';
-
-const ROLES: readonly Role[] = ['viewer', 'operator', 'admin'];
 
 @Component({
   selector: 'app-bill-page',
@@ -53,11 +51,7 @@ export class BillPage {
   protected readonly reason = new FormControl('', { nonNullable: true });
 
   /** Deciding and editing are for operators and admins, and only for a bill that has not been decided. */
-  protected readonly canDecide = computed(() => {
-    const role = this.session.user()?.role;
-    const operator = role !== undefined && ROLES.indexOf(role) >= ROLES.indexOf('operator');
-    return operator && this.store.bill()?.approval_status === 'PENDING';
-  });
+  protected readonly canDecide = computed(() => this.session.canOperate() && this.store.bill()?.approval_status === 'PENDING');
 
   constructor() {
     effect(() => {

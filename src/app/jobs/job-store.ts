@@ -7,7 +7,9 @@ import { EMPTY, catchError, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
 import { API, type JobOut } from '../api/types';
 import { describe, jobIdOf } from '../core/errors';
 import { SessionStore } from '../core/session-store';
-import { JobFeed, isFinished } from './job-feed';
+import { queryParams } from '../shared/http-helpers';
+import { JobFeed } from './job-feed';
+import { isFinished } from './job-helpers';
 
 /** The jobs of the bills page: reading the uploaded files, and reading the ones that failed once more. */
 export const BILL_JOBS: readonly string[] = ['process-bills', 'retry-bills'];
@@ -20,12 +22,6 @@ interface JobState {
   error: string | null;
   /** How many jobs have finished since the page opened: a page that shows their effect reloads when it changes. */
   completions: number;
-}
-
-/** The result of a finished job is free-form JSON; a count in it is read only when it is a number. */
-export function countIn(result: JobOut['result'], name: string): number | null {
-  const value = result[name];
-  return typeof value === 'number' ? value : null;
 }
 
 /**
@@ -66,7 +62,7 @@ export const JobStore = signalStore(
       async start(kind: BillJob, period: string | null): Promise<void> {
         patchState(store, { starting: true, error: null, job: null });
         try {
-          const job = await firstValueFrom(http.post<JobOut>(`${API}/bills/${kind}`, null, { params: period === null ? {} : { period } }));
+          const job = await firstValueFrom(http.post<JobOut>(`${API}/bills/${kind}`, null, { params: queryParams({ period }) }));
           patchState(store, { job, starting: false });
           follow(job.id);
         } catch (error) {

@@ -1,4 +1,5 @@
-import { RupeesPipe, ShortDatePipe, shortDate } from './format';
+import { RupeesPipe, ShortDatePipe } from './format';
+import { shortDate } from './format-helpers';
 
 describe('rupees', () => {
   const pipe = new RupeesPipe();

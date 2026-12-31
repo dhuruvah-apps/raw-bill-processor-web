@@ -4,6 +4,7 @@ import { patchState, signalStore, withComputed, withMethods, withState } from '@
 import { firstValueFrom } from 'rxjs';
 
 import { API, CLIENT_HEADER, type MfaRequiredOut, type TokenOut, type UserOut } from '../api/types';
+import { atLeast } from '../shared/role-helpers';
 
 /** What the first step of signing in led to: signed in, or the second step is needed. */
 export type SignInResult = { kind: 'signed-in' } | { kind: 'second-factor'; mfaToken: string };
@@ -21,7 +22,7 @@ export const SessionStore = signalStore(
   withComputed(({ user }) => ({
     signedIn: computed(() => user() !== null),
     /** Operators and admins may change things; viewers only read. */
-    canOperate: computed(() => user()?.role === 'operator' || user()?.role === 'admin'),
+    canOperate: computed(() => atLeast(user()?.role, 'operator')),
   })),
   withMethods((store, http = inject(HttpClient)) => {
     let refreshing: Promise<boolean> | null = null;

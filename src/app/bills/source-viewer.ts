@@ -5,6 +5,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { API } from '../api/types';
+import { queryParams } from '../shared/http-helpers';
 
 /**
  * The file a bill was read from, shown beside its details. The file is fetched with the access token (a page cannot add a header
@@ -74,13 +75,10 @@ export class SourceViewer {
 
   private readonly sanitizer = inject(DomSanitizer);
 
-  protected readonly file = httpResource.blob(() => {
-    const period = this.period();
-    return {
-      url: `${API}/bills/${encodeURIComponent(this.hash())}/source`,
-      ...(period === null ? {} : { params: { period } }),
-    };
-  });
+  protected readonly file = httpResource.blob(() => ({
+    url: `${API}/bills/${encodeURIComponent(this.hash())}/source`,
+    params: queryParams({ period: this.period() }),
+  }));
 
   protected readonly address = signal<string | null>(null);
 

@@ -6,6 +6,7 @@ import { EMPTY, catchError, pipe, switchMap, tap } from 'rxjs';
 
 import { API, type PracticeOverviewOut } from '../api/types';
 import { describe } from '../core/errors';
+import { queryParams } from '../shared/http-helpers';
 
 interface OverviewState {
   data: PracticeOverviewOut | null;
@@ -24,7 +25,7 @@ export const OverviewStore = signalStore(
           patchState(store, { loading: true, error: null });
         }),
         switchMap((period) =>
-          http.get<PracticeOverviewOut>(`${API}/compliance/overview`, { params: period === null ? {} : { period } }).pipe(
+          http.get<PracticeOverviewOut>(`${API}/compliance/overview`, { params: queryParams({ period }) }).pipe(
             tap((data) => {
               patchState(store, { data, loading: false });
             }),

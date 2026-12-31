@@ -17,50 +17,13 @@ import {
   itemValuesOf,
   valuesOf,
   type AmountField,
-  type BillValues,
   type ItemField,
-  type ItemValues,
   type TextField,
 } from './bill-edit';
+import { detailsOf, row } from './bill-edit-form-helpers';
 
 const NOTE_TYPES: readonly string[] = ['CRN', 'DBN'];
 const ORIGINAL_FIELDS: readonly TextField[] = ['original_invoice_no', 'original_invoice_date'];
-
-function text(value: string): FormControl<string> {
-  return new FormControl(value, { nonNullable: true });
-}
-
-function row(item: ItemValues) {
-  return new FormGroup({
-    item_description: text(item.item_description),
-    hsn_sac: text(item.hsn_sac),
-    quantity: text(item.quantity),
-    unit: text(item.unit),
-    rate: text(item.rate),
-    taxable_value: text(item.taxable_value),
-    tax_rate: text(item.tax_rate),
-  });
-}
-
-function detailsOf(values: BillValues) {
-  return new FormGroup({
-    counterparty_gstin: text(values.counterparty_gstin),
-    counterparty_name: text(values.counterparty_name),
-    invoice_no: text(values.invoice_no),
-    invoice_date: text(values.invoice_date),
-    pos_state_code: text(values.pos_state_code),
-    hsn_sac: text(values.hsn_sac),
-    original_invoice_no: text(values.original_invoice_no),
-    original_invoice_date: text(values.original_invoice_date),
-    against_b2cl: text(values.against_b2cl),
-    taxable_value: text(values.taxable_value),
-    cgst: text(values.cgst),
-    sgst: text(values.sgst),
-    igst: text(values.igst),
-    cess: text(values.cess),
-    grand_total: text(values.grand_total),
-  });
-}
 
 /** The form to correct a bill: its details, amounts and line items. It only builds the edit; the page sends it. */
 @Component({

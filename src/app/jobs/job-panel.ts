@@ -3,8 +3,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslocoDirective } from '@jsverse/transloco';
 
-import { isFinished } from './job-feed';
-import { JobStore, countIn } from './job-store';
+import { countIn, isFinished } from './job-helpers';
+import { JobStore } from './job-store';
 
 /** The last lines of progress shown while a job runs (the API keeps up to 200). */
 const RECENT = 8;

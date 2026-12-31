@@ -6,6 +6,7 @@ import { EMPTY, catchError, pipe, switchMap, tap } from 'rxjs';
 
 import { API, type ApprovalStatus, type BillPage, type ClientBillCounts } from '../api/types';
 import { describe } from '../core/errors';
+import { queryParams } from '../shared/http-helpers';
 
 export type StatusFilter = ApprovalStatus | 'ALL';
 export const PAGE_SIZE = 50;
@@ -35,17 +36,6 @@ interface ListQuery {
 interface SummaryQuery {
   period: string | null;
   refreshes: number;
-}
-
-/** Only the values that are set: the API takes a missing parameter as "use the default". */
-function params(values: Record<string, string | number | null>): Record<string, string | number> {
-  const set: Record<string, string | number> = {};
-  for (const [name, value] of Object.entries(values)) {
-    if (value !== null) {
-      set[name] = value;
-    }
-  }
-  return set;
 }
 
 /** The bills of a period, filtered and paged, and how many each client has waiting, approved and rejected. */
@@ -86,7 +76,7 @@ export const BillsStore = signalStore(
         switchMap((query) =>
           http
             .get<BillPage>(`${API}/bills`, {
-              params: params({
+              params: queryParams({
                 period: query.period,
                 approval_status: query.status,
                 client_code: query.clientCode,
@@ -110,7 +100,7 @@ export const BillsStore = signalStore(
     loadSummary: rxMethod<SummaryQuery>(
       pipe(
         switchMap(({ period }) =>
-          http.get<ClientBillCounts[]>(`${API}/bills/summary`, { params: params({ period }) }).pipe(
+          http.get<ClientBillCounts[]>(`${API}/bills/summary`, { params: queryParams({ period }) }).pipe(
             tap((summary) => {
               patchState(store, { summary });
             }),

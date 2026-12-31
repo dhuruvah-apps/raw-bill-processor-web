@@ -2,9 +2,8 @@ import { inject } from '@angular/core';
 import { type CanActivateFn, Router } from '@angular/router';
 
 import type { Role } from '../api/types';
+import { atLeast } from '../shared/role-helpers';
 import { SessionStore } from './session-store';
-
-const ROLES: readonly Role[] = ['viewer', 'operator', 'admin'];
 
 /** Only for signed-in people. Someone who has to set up two-factor sign-in is sent to do that first. */
 export const authGuard: CanActivateFn = (_route, state) => {
@@ -37,8 +36,7 @@ export const guestGuard: CanActivateFn = () => {
 /** Only for roles at least as strong as `needed` (a role may do everything the weaker ones may). */
 export function roleGuard(needed: Role): CanActivateFn {
   return () => {
-    const user = inject(SessionStore).user();
-    const allowed = user !== null && ROLES.indexOf(user.role) >= ROLES.indexOf(needed);
+    const allowed = atLeast(inject(SessionStore).user()?.role, needed);
     return allowed ? true : inject(Router).createUrlTree(['/']);
   };
 }
